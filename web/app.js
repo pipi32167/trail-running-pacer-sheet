@@ -2,7 +2,7 @@
 const i18n = globalThis.TrailI18n;
 const t = (key, params) => i18n.t(key, params);
 const documentURL = document.currentScript.src;
-const ASSET_VERSION = 'frontend-v40';
+const ASSET_VERSION = 'frontend-v41';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register(new URL(`./service-worker.js?v=${ASSET_VERSION}`,documentURL)).then(()=>navigator.serviceWorker.ready).then(()=>{
     state.offlineReady = true; $('privacy-note').textContent=t('form.privacyCached');
@@ -332,8 +332,8 @@ function parseTarget() {
   return parts[0] * 3600 + parts[1] * 60;
 }
 function resetTargetSelects() {
-  $('target-hour').value = '';
-  $('target-minute').value = '';
+  $('target-hour').value = '12';
+  $('target-minute').value = '00';
 }
 /* Estimates can exceed the 48-hour options, so add the hour option when needed. */
 function setTargetEstimate(seconds) {

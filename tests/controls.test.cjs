@@ -17,9 +17,9 @@ const selectBlock = (id) => {
 };
 const optionValues = (block) => [...block.matchAll(/<option value="([^"]*)"/g)].map((match) => match[1]);
 const selectedValue = (block) => {
-  const match = /<option value="([^"]*)"[^>]*selected/.exec(block);
-  assert.ok(match, '缺少默认选中项');
-  return match[1];
+  const matches = [...block.matchAll(/<option value="([^"]*)"[^>]*selected/g)];
+  assert.equal(matches.length, 1, '应恰好有一个默认选中项');
+  return matches[0][1];
 };
 
 test('页面与脚本都不再有数字或时间输入框', () => {
@@ -30,17 +30,25 @@ test('页面与脚本都不再有数字或时间输入框', () => {
   assert.ok(!/id="target"/.test(html), '旧目标时间单下拉应移除');
 });
 
-test('目标完赛时间拆成小时与分钟两个下拉框，均带占位项', () => {
+test('目标完赛时间拆成小时与分钟两个下拉框，默认 12:00 且无占位项', () => {
   const hour = selectBlock('target-hour');
   const minute = selectBlock('target-minute');
   assert.match(hour, /^<select id="target-hour" name="target-hour"[^>]*aria-labelledby="target-label"[^>]*aria-describedby="time-hint"/);
   assert.match(minute, /^<select id="target-minute" name="target-minute"[^>]*aria-labelledby="target-label"[^>]*aria-describedby="time-hint"/);
-  assert.match(hour, /<option value="" selected>—<\/option>/);
-  assert.match(minute, /<option value="" selected>—<\/option>/);
-  assert.equal(selectedValue(hour), '', '小时默认选中占位项');
-  assert.equal(selectedValue(minute), '', '分钟默认选中占位项');
-  assert.deepEqual(optionValues(hour), ['', ...Array.from({length: 49}, (_, h) => String(h).padStart(2, '0'))]);
-  assert.deepEqual(optionValues(minute), ['', ...Array.from({length: 60}, (_, m) => String(m).padStart(2, '0'))]);
+  assert.ok(!/<option value=""/.test(hour), '小时下拉不应再有占位项');
+  assert.ok(!/<option value=""/.test(minute), '分钟下拉不应再有占位项');
+  assert.ok(!/>—</.test(hour), '小时下拉不应再显示占位破折号');
+  assert.ok(!/>—</.test(minute), '分钟下拉不应再显示占位破折号');
+  assert.deepEqual(optionValues(hour), Array.from({length: 49}, (_, h) => String(h).padStart(2, '0')));
+  assert.deepEqual(optionValues(minute), Array.from({length: 60}, (_, m) => String(m).padStart(2, '0')));
+  assert.equal(selectedValue(hour), '12', '小时默认选中 12');
+  assert.equal(selectedValue(minute), '00', '分钟默认选中 00');
+});
+
+test('清空或更换文件后目标时间回到默认 12:00，有效 GPX 仍按估算更新', () => {
+  assert.match(app, /function resetTargetSelects\(\) \{\s*\$\('target-hour'\)\.value = '12';\s*\$\('target-minute'\)\.value = '00';\s*\}/);
+  assert.match(app, /acceptFile[\s\S]*?resetTargetSelects\(\);/);
+  assert.match(app, /inspectFile[\s\S]*?setTargetEstimate\(TrailTime\.estimateTarget\(r\.distance_m, r\.ascent_m\)\)/);
 });
 
 test('发枪时间拆成小时与分钟两个下拉框，默认 07:00', () => {

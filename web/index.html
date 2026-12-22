@@ -10,12 +10,12 @@
   <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="./favicon-16.png" sizes="16x16" type="image/png">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-  <link rel="stylesheet" href="./style.css?v=frontend-v40">
-  <script src="./i18n.js?v=frontend-v40" defer></script>
-  <script src="./pace-time.js?v=frontend-v40" defer></script>
-  <script src="./pace-svg.js?v=frontend-v40" defer></script>
-  <script src="./pace-wallpaper.js?v=frontend-v40" defer></script>
-  <script src="./app.js?v=frontend-v40" defer></script>
+  <link rel="stylesheet" href="./style.css?v=frontend-v41">
+  <script src="./i18n.js?v=frontend-v41" defer></script>
+  <script src="./pace-time.js?v=frontend-v41" defer></script>
+  <script src="./pace-svg.js?v=frontend-v41" defer></script>
+  <script src="./pace-wallpaper.js?v=frontend-v41" defer></script>
+  <script src="./app.js?v=frontend-v41" defer></script>
 </head>
 <body>
   <div class="page-shell">
@@ -78,7 +78,6 @@
             <div class="time-field">
               <span class="field-label" id="target-label"><span class="step-number">02</span> <span data-i18n="form.step2">目标完赛时间</span></span>
               <div class="duration-wrap"><select id="target-hour" name="target-hour" aria-labelledby="target-label" aria-describedby="time-hint">
-                <option value="" selected>—</option>
                 <option value="00">00</option>
                 <option value="01">01</option>
                 <option value="02">02</option>
@@ -91,7 +90,7 @@
                 <option value="09">09</option>
                 <option value="10">10</option>
                 <option value="11">11</option>
-                <option value="12">12</option>
+                <option value="12" selected>12</option>
                 <option value="13">13</option>
                 <option value="14">14</option>
                 <option value="15">15</option>
@@ -129,8 +128,7 @@
                 <option value="47">47</option>
                 <option value="48">48</option>
               </select><span class="time-sep" aria-hidden="true">:</span><select id="target-minute" name="target-minute" aria-labelledby="target-label" aria-describedby="time-hint">
-                <option value="" selected>—</option>
-                <option value="00">00</option>
+                <option value="00" selected>00</option>
                 <option value="01">01</option>
                 <option value="02">02</option>
                 <option value="03">03</option>
