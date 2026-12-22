@@ -1,6 +1,6 @@
 'use strict';
-const CACHE = 'trail-pacer-static-v35';
-const FILES = ['./','./index.html','./style.css?v=frontend-v35','./i18n.js?v=frontend-v35','./pace-time.js?v=frontend-v35','./app.js?v=frontend-v35','./pace-worker.js?v=frontend-v35','./pace-engine.js?v=frontend-v35','./pace-svg.js?v=frontend-v35','./pace-wallpaper.js?v=frontend-v35','./favicon.svg','./favicon-32.png','./favicon-16.png','./apple-touch-icon.png'];
+const CACHE = 'trail-pacer-static-v36';
+const FILES = ['./','./index.html','./style.css?v=frontend-v36','./i18n.js?v=frontend-v36','./pace-time.js?v=frontend-v36','./app.js?v=frontend-v36','./pace-worker.js?v=frontend-v36','./pace-engine.js?v=frontend-v36','./pace-svg.js?v=frontend-v36','./pace-wallpaper.js?v=frontend-v36','./favicon.svg','./favicon-32.png','./favicon-16.png','./apple-touch-icon.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('trail-pacer-static-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{

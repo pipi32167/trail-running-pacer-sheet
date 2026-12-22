@@ -2671,7 +2671,7 @@
     try { globalThis.localStorage?.setItem(STORAGE_KEY, code); } catch (error) { /* private mode */ }
   }
 
-  /* Order: ?lang=, stored choice, browser language, then Chinese. */
+  /* Order: ?lang=, stored choice, browser language, then English. */
   function detect(search, nav) {
     const match = /[?&]lang=([^&]+)/.exec(search || '');
     if (match) {
@@ -2681,12 +2681,12 @@
     const saved = readSaved();
     if (saved) return saved;
     const asked = nav ? (nav.languages && nav.languages[0]) || nav.language : '';
-    return normalize(asked) || 'zh';
+    return normalize(asked) || 'en';
   }
 
   let current = typeof document !== 'undefined'
     ? detect(globalThis.location?.search, globalThis.navigator)
-    : 'zh';
+    : 'en';
 
   function t(key, params, lang) {
     const table = MESSAGES[lang] || MESSAGES[current] || MESSAGES.zh;

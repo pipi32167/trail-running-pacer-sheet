@@ -161,20 +161,34 @@ test('壁纸叠层按新语言显示日期且不含汉字', () => {
   assert.ok(!/[\u3400-\u9fa5]/.test(sheetSvg), '西班牙语壁纸不应残留中文');
 });
 
-test('语言检测顺序：参数 > 存储 > 浏览器 > 默认中文', () => {
+test('语言检测顺序：参数 > 存储 > 浏览器 > 默认英文', () => {
   assert.equal(i18n.detect('?lang=en', {language: 'zh-CN'}), 'en');
   assert.equal(i18n.detect('?lang=ES', {language: 'zh-CN'}), 'es');
   assert.equal(i18n.detect('?fix=1&lang=zh-CN', {language: 'en-US'}), 'zh');
+  assert.equal(i18n.detect('?lang=xx', {language: 'zh-CN'}), 'en', '未识别的地址参数回退英文');
+  assert.equal(i18n.detect('', {language: 'zh-CN'}), 'zh');
   assert.equal(i18n.detect('', {language: 'zh-TW'}), 'zh');
   assert.equal(i18n.detect('', {language: 'es-419'}), 'es');
+  assert.equal(i18n.detect('', {language: 'fr-FR'}), 'fr');
   assert.equal(i18n.detect('', {language: 'fr-CA'}), 'fr');
   assert.equal(i18n.detect('', {language: 'de-AT'}), 'de');
   assert.equal(i18n.detect('', {language: 'pt-BR'}), 'pt');
   assert.equal(i18n.detect('', {language: 'it-CH'}), 'it');
   assert.equal(i18n.detect('', {language: 'ru-RU'}), 'ru');
   assert.equal(i18n.detect('', {language: 'ja-JP'}), 'en', '未识别的浏览器语言回退英文');
-  assert.equal(i18n.detect('', null), 'zh');
-  assert.equal(i18n.detect('', {language: ''}), 'zh', '空浏览器语言回退默认中文');
+  assert.equal(i18n.detect('', {language: 'eo'}), 'en', '未识别的浏览器语言回退英文');
+  assert.equal(i18n.detect('', {languages: ['pt-BR', 'en']}), 'pt', '优先用浏览器语言列表首项');
+  assert.equal(i18n.detect('', null), 'en', '没有 navigator 时回退英文');
+  assert.equal(i18n.detect('', {language: ''}), 'en', '空浏览器语言回退英文');
+  assert.equal(i18n.detect('', {language: null}), 'en', 'null 浏览器语言回退英文');
+  const saved = {getItem: (key) => (key === i18n.STORAGE_KEY ? 'fr' : null)};
+  globalThis.localStorage = saved;
+  try {
+    assert.equal(i18n.detect('', {language: 'zh-CN'}), 'fr', '已存语言优先于浏览器语言');
+    assert.equal(i18n.detect('?lang=ru', {language: 'zh-CN'}), 'ru', '地址参数优先于已存语言');
+  } finally {
+    delete globalThis.localStorage;
+  }
   assert.equal(i18n.normalize('EN-gb'), 'en');
   assert.equal(i18n.normalize('es-419'), 'es');
   assert.equal(i18n.normalize('fr'), 'fr');
@@ -194,6 +208,7 @@ test('htmlLang 中文为 zh-CN，其余语言为语言代码', () => {
 
 test('切换语言只改当前语言状态，未知语言回退英文', () => {
   const before = i18n.lang();
+  assert.equal(before, 'en', '非浏览器环境默认英文');
   assert.equal(i18n.setLang('en', {persist: false}), 'en');
   assert.equal(i18n.lang(), 'en');
   assert.equal(i18n.t('form.generate'), 'Generate pace sheet');
@@ -202,6 +217,7 @@ test('切换语言只改当前语言状态，未知语言回退英文', () => {
   assert.equal(i18n.t('form.generate'), i18n.MESSAGES.fr['form.generate']);
   assert.equal(i18n.setLang('eo', {persist: false}), 'en', '未知语言回退到英文');
   assert.equal(i18n.setLang('zh', {persist: false}), 'zh');
+  assert.equal(i18n.setLang(before, {persist: false}), before);
   assert.equal(i18n.lang(), before);
 });
 
@@ -246,8 +262,8 @@ test('非中文界面隐藏中文副标签，右上角用八语言下拉选择',
   assert.match(css, /#lang-select\{/);
   assert.match(css, /#lang-select\{[^}]*min-height:3[2-9]px/);
   assert.ok(!html.includes('data-lang-button'), '旧语言按钮应移除');
-  assert.ok(!html.includes('frontend-v34'), '资源版本号应升级');
-  assert.ok(read('service-worker.js').includes('trail-pacer-static-v35'));
+  assert.ok(html.includes('frontend-v36'), '资源版本号应升级');
+  assert.ok(read('service-worker.js').includes('trail-pacer-static-v36'));
   const select = /<select id="lang-select"[\s\S]*?<\/select>/.exec(html);
   assert.ok(select, '缺少语言下拉');
   assert.match(select[0], /data-i18n-aria="lang\.group"/);

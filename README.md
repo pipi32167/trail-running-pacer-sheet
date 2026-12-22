@@ -30,12 +30,12 @@ make serve
 
 ## 多语言
 
-界面提供 8 种语言：中文（默认）、English、Español、Français、Deutsch、Português、Italiano、Русский。页面右上角的下拉选择框切换。首屏语言按以下顺序决定：
+界面提供 8 种语言：中文、English、Español、Français、Deutsch、Português、Italiano、Русский。页面右上角的下拉选择框切换。首屏语言按以下顺序决定：
 
 1. 地址参数 `?lang=`，例如 <https://trail-running-pacer-sheet.million-ai.com/?lang=en>。
 2. 上次手动选择的语言，保存在浏览器 `localStorage` 的 `trail-pacer-lang`。
 3. 浏览器语言：按 `zh` / `en` / `es` / `fr` / `de` / `pt` / `it` / `ru` 前缀映射，其他语言回退英文。
-4. 都没有时用中文。
+4. 都没有时用英文。
 
 切换语言会立即更新页面、当前结果表格、导出 SVG／PNG、壁纸说明和状态提示，不需要重新上传 GPX 或重新生成。已填写的站点停留、经过位置和门槛时间保留。切换后地址栏带上 `?lang=`，方便分享同一语言版本。
 

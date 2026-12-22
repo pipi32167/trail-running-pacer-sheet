@@ -9,7 +9,7 @@ const fixtures = JSON.parse(execFileSync('python3',[path.join(__dirname,'export_
 const plain=(svg)=>svg.replace(/<[^>]*>/g,'');
 function close(a,b,label) { assert.ok(Number.isFinite(a)&&Math.abs(a-b)<1e-5, `${label}: ${a} != ${b}`); }
 for (const f of fixtures) test(f.name, () => {
-  const data={...f.data, document:f.document, sha256:createHash('sha256').update(f.data.gpx).digest('hex')};
+  const data={...f.data, options:{...f.data.options, lang:'zh'}, document:f.document, sha256:createHash('sha256').update(f.data.gpx).digest('hex')};
   if(f.error) return assert.throws(()=>engine.process(data,true));
   const r=engine.process(data,true), e=f.expected;
   assert.deepEqual(r.repair,e.repair);
