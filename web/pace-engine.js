@@ -193,7 +193,7 @@
       o.checkpoint_overrides={...defaults,...o.checkpoint_overrides};
       if(!candidates.length){o.checkpoints=[{name:'终点',distance_km:route.total/1000}];delete o.checkpoint_overrides;}
     }
-    if(o.lang!==undefined&&!['zh','en'].includes(o.lang))fail('unknown_language');
+    if(o.lang!==undefined&&!['zh','en','es','fr','de','pt','it','ru'].includes(o.lang))fail('unknown_language');
     if(!['pace','equivalent_pace','arrival_time'].includes(p.secondary_display))fail('secondary');
     if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(p.start_time))fail('start_time');
     if(p.target_step_minutes<=0)fail('step');

@@ -37,3 +37,16 @@ for (const f of fixtures) test(f.name, () => {
   if (f.name === 'overnight arrival') assert.match(plain(r.svg),/次日\s*02:30/);
   if (f.name === 'midnight start') assert.match(plain(r.svg),/00:00\(00:00\)/);
 });
+
+test('all eight languages are accepted, unknown language still fails', () => {
+  const f = fixtures.find((item) => !item.error && item.name === 'midnight start');
+  const data = {...f.data, document: f.document, sha256: createHash('sha256').update(f.data.gpx).digest('hex')};
+  for (const lang of ['zh', 'en', 'es', 'fr', 'de', 'pt', 'it', 'ru']) {
+    const result = engine.process({...data, options: {...data.options, lang}}, true);
+    assert.ok(result.svg.startsWith('<svg'), `${lang} 应能生成导出图`);
+  }
+  assert.throws(
+    () => engine.process({...data, options: {...data.options, lang: 'eo'}}, true),
+    (error) => error.code === 'unknown_language'
+  );
+});

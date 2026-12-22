@@ -2,7 +2,7 @@
 const i18n = globalThis.TrailI18n;
 const t = (key, params) => i18n.t(key, params);
 const documentURL = document.currentScript.src;
-const ASSET_VERSION = 'frontend-v33';
+const ASSET_VERSION = 'frontend-v35';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register(new URL(`./service-worker.js?v=${ASSET_VERSION}`,documentURL)).then(()=>navigator.serviceWorker.ready).then(()=>{
     state.offlineReady = true; $('privacy-note').textContent=t('form.privacyCached');
@@ -513,10 +513,9 @@ for (const type of ['wallpaper-png','wallpaper-svg']) $(type).addEventListener('
 });
 
 /* ---- 语言切换 ---- */
-for (const btn of document.querySelectorAll('[data-lang-button]')) {
-  btn.addEventListener('click', () => i18n.setLang(btn.dataset.langButton));
-}
+$('lang-select').addEventListener('change', (event) => i18n.setLang(event.target.value));
 i18n.onChange(() => {
+  $('lang-select').value = lang();
   $('generate').setAttribute('aria-label', t('form.generate'));
   busy();
   refreshFileLabels();
@@ -533,6 +532,6 @@ i18n.onChange(() => {
   fillThemeSwatches();
 });
 i18n.apply(document);
-for (const node of document.querySelectorAll('[data-lang-button]')) node.setAttribute('aria-pressed', String(node.dataset.langButton === lang()));
+$('lang-select').value = lang();
 document.documentElement.lang = i18n.htmlLang(lang());
 document.title = t('page.title');

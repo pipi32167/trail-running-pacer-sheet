@@ -20,6 +20,14 @@ test('bracket text explicitly distinguishes pace and wall clock',()=>{
  assert.equal(timing.secondary('arrival_time','06:00',t,3,3),'完赛 08:00');
  assert.equal(timing.secondary('arrival_time','06:00',{arrival_seconds:0},0,3),'发枪 06:00');
 });
+test('new languages use translated clock and bracket labels without Han characters',()=>{
+ const t={arrival_seconds:7200,pace_seconds_per_km:604};
+ assert.equal(timing.clock('23:30',43200,'es'),'Día siguiente 11:30');
+ assert.equal(timing.clock('00:00',172800,'es'),'+2 días 00:00');
+ assert.equal(timing.secondary('arrival_time','06:00',t,1,3,'es'),'Llegada 08:00');
+ assert.equal(timing.secondary('equivalent_pace','06:00',t,1,3,'de'),'Äquivalenz-Pace 10:04/km');
+ assert.ok(!/[\u3400-\u9fa5]/.test(timing.clock('23:30',43200,'de')+timing.secondary('pace','06:00',t,1,3,'ru')));
+});
 test('station rest does not shift the arrival clock to departure',()=>{
  const t={arrival_seconds:7200,departure_seconds:7500,pace_seconds_per_km:600};
  assert.equal(timing.secondary('arrival_time','06:00',t,1,3),'到站 08:00');

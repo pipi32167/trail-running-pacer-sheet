@@ -71,6 +71,9 @@ function layoutCell(value,sizes,maxWidth,T){
 function render(plan,options={}){
 const t=i18n.forLang(options.lang);
 const lang=options.lang;
+const descLang=i18n.SUPPORTED.includes(lang)?lang:i18n.lang();
+const descSep=descLang==='zh'?'；':'; ';
+const descEnd=descLang==='zh'?'。':'.';
 const T=STYLES[options.style]||STYLES.paper;
 const widths=columns(plan),width=widths.reduce((a,b)=>a+b,0)+2;
 const usable=TARGET_WIDTH-TARGET_PADDING;
@@ -104,7 +107,7 @@ else if(col===7){const nameY=y+(rowHeight-nameHeight)/2+23;parts.push(text(x+NAM
 else {const value=laid[col-8][i],top=y+(rowHeight-value.height)/2;let base=top+value.lines[0].size;value.lines.forEach((line,index)=>{if(index)base+=value.lines[index-1].size*1.45;parts.push(text(x+w/2,base,[line.text],line.size,line.fill,'middle'));});}
 x+=w;});y+=rowHeight;
 });
-return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${Math.round(y+1)}" viewBox="0 0 ${width} ${Math.round(y+1)}" role="img"><title>${esc(t('svg.title',{name:plan.name}))}</title><desc>${esc(metadata.join('；'))}；${esc(legend.join('；'))}。</desc>${parts.join('')}</svg>\n`;
+return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${Math.round(y+1)}" viewBox="0 0 ${width} ${Math.round(y+1)}" role="img"><title>${esc(t('svg.title',{name:plan.name}))}</title><desc>${esc(metadata.join(descSep))}${descSep}${esc(legend.join(descSep))}${descEnd}</desc>${parts.join('')}</svg>\n`;
 }
 root.TrailSVG={render,columns,cell,wrapPx,lineWidth,STYLES,mix};if(typeof module!=='undefined')module.exports=root.TrailSVG;
 })(globalThis);

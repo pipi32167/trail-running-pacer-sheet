@@ -78,6 +78,14 @@ test('每套壁纸风格都有独立底色，且与表格底色拉开差距',()=
     assert.ok(wallpaper.luminance(dark.background)<=wallpaper.luminance(light.background)+.02,`${key} 深表底色不应更亮`);
   }
 });
+test('壁纸标题与锁屏日期按新语言输出，且不含汉字',()=>{
+ const svg=wallpaper.render(lightTable,{theme:'light',lang:'es'});
+ assert.ok(svg.includes('tabla de ritmo'));
+ assert.ok(!/[\u3400-\u9fa5]/.test(svg),'西班牙语壁纸不应残留汉字');
+ const mask=wallpaper.maskOverlay(wallpaper.layout(lightTable,{theme:'light'}),'es');
+ assert.ok(mask.includes('Viernes 13 de noviembre'));
+ assert.ok(!/[\u3400-\u9fa5]/.test(mask),'西班牙语锁屏叠层不应残留汉字');
+});
 test('渐变、颗粒、暗角写进导出，未知风格回退到深色',()=>{
   const svg=wallpaper.render(lightTable,{theme:'moss'});
   assert.ok(svg.includes('linearGradient id="wbg-moss"'));

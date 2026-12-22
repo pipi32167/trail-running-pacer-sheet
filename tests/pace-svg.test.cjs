@@ -78,6 +78,19 @@ test('百公里路线：三位数里程与四位数爬升不溢出', () => {
   assert.equal(rows,12);
 });
 
+test('西班牙语导出换文案且不含汉字', () => {
+  const plan=makePlan();
+  const last=plan.checkpoints.length-1;
+  plan.checkpoints=plan.checkpoints.map((cp,i)=>({...cp,
+    name:i===0?'Base':i===last?'Finish':'CP1 Hill',
+    kind:i===0?'start':i===last?'finish':'checkpoint',
+    baseName:i===0||i===last?'Base':undefined}));
+  const out=sheet.render(plan,{lang:'es'});
+  assert.ok(out.includes('Arriba: hora de llegada (hora local)'));
+  assert.ok(out.includes('Objetivo'));
+  assert.ok(!/[\u3400-\u9fa5]/.test(out),'西班牙语导出不应残留汉字');
+});
+
 test('百公里 12 站加停留，表格高度仍按内容自适应', () => {
   const plan=makePlan({count:12, total:100550, ascent:620, target:57600, start:'05:00', rest:true});
   const out=sheet.render(plan);
