@@ -1,4 +1,4 @@
-"""Required race clock input must be visible and explicitly supplied."""
+"""Race clock input is visible, required, and defaults to 07:00 local race time."""
 from html.parser import HTMLParser
 from pathlib import Path
 import unittest
@@ -25,7 +25,7 @@ class RaceClock(HTMLParser):
 
 
 class RaceClockTests(unittest.TestCase):
-    def test_race_start_is_required_visible_and_has_no_assumed_time(self):
+    def test_race_start_is_required_visible_and_defaults_to_seven(self):
         parser = RaceClock()
         parser.feed((ROOT / 'web/index.html').read_text())
         self.assertEqual(len(parser.clocks), 1)
@@ -33,7 +33,7 @@ class RaceClockTests(unittest.TestCase):
         self.assertFalse(advanced, 'Race start must be visible in the main form')
         self.assertEqual(attrs.get('type'), 'time')
         self.assertIn('required', attrs)
-        self.assertFalse(attrs.get('value'), 'Do not silently assume 06:00')
+        self.assertEqual(attrs.get('value'), '07:00', 'Race start defaults to 07:00 race-local time')
 
 
 if __name__ == '__main__':

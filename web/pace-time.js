@@ -40,6 +40,22 @@
     const hour=digits.length>2?digits.slice(0,-2):digits,minute=digits.length>2?digits.slice(-2):'';
     return `${hour.padStart(2,'0')}:${minute.padStart(2,'0')}`;
   }
+  /* Finish time estimate: 6 min/km flat plus 10 min per 100 m of ascent, rounded to 5 min. */
+  const positive = value => { const n = Number(value); return Number.isFinite(n) && n > 0 ? n : 0; };
+  function estimateTarget(distanceM, ascentM) {
+    const seconds = positive(distanceM) / 1000 * 360 + positive(ascentM) / 100 * 600;
+    return Math.max(300, Math.round(seconds / 300) * 300);
+  }
+  /* Candidate finish times around the estimate; only positive times are usable. */
+  function targetChoices(centerSeconds, stepMinutes, span = 4) {
+    const center = positive(centerSeconds), step = positive(stepMinutes) * 60;
+    const choices = new Set();
+    for (let i = -span; i <= span; i++) {
+      const seconds = center + i * step;
+      if (seconds > 0) choices.add(seconds);
+    }
+    return [...choices].sort((a, b) => a - b);
+  }
   function secondary(mode,startTime,timing,index,lastIndex,lang) {
     const t=i18n.forLang(lang);
     if(mode==='arrival_time') {
@@ -49,7 +65,7 @@
     if(timing.pace_seconds_per_km==null)return '';
     return `${mode==='equivalent_pace'?t('time.eqPace'):t('time.pace')} ${pace(timing.pace_seconds_per_km)}/km`;
   }
-  const api={elapsed,clock,pace,secondary,maskDuration,normalizeDuration};
+  const api={elapsed,clock,pace,secondary,maskDuration,normalizeDuration,estimateTarget,targetChoices};
   if(typeof module!=='undefined')module.exports=api;
   root.TrailTime=api;
 })(globalThis);

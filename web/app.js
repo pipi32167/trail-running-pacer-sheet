@@ -2,7 +2,7 @@
 const i18n = globalThis.TrailI18n;
 const t = (key, params) => i18n.t(key, params);
 const documentURL = document.currentScript.src;
-const ASSET_VERSION = 'frontend-v37';
+const ASSET_VERSION = 'frontend-v38';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register(new URL(`./service-worker.js?v=${ASSET_VERSION}`,documentURL)).then(()=>navigator.serviceWorker.ready).then(()=>{
     state.offlineReady = true; $('privacy-note').textContent=t('form.privacyCached');
@@ -11,6 +11,7 @@ if ('serviceWorker' in navigator) {
 const $ = (id) => document.getElementById(id);
 const state = {file: null, text: '', inspection: null, result: null, inspecting: false, generating: false, version: 0, controller: null, style: 'night', statusRender: null, offlineReady: false};
 const FIELD_KEYS = {'ascent-window':'ascent_smoothing_m','ascent-threshold':'ascent_threshold_m','ascent-factor':'ascent_km_per_100m','fatigue':'fatigue_rate','target-step':'target_step_minutes'};
+const REST_MINUTES = [0, 1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120];
 const MAX_SIZE = 12 * 1024 * 1024;
 const fmt = TrailTime.elapsed;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -65,7 +66,14 @@ function options(includeCP = false) {
   const o = {ascent_smoothing_m: numeric('ascent-window'), ascent_threshold_m: numeric('ascent-threshold'), ascent_km_per_100m: numeric('ascent-factor'), fatigue_rate: numeric('fatigue') / 100, target_step_minutes: numeric('target-step'), secondary_display: $('secondary-display').value, lang: lang()};
   if (startTime) o.start_time = startTime;
   if (!$('track-panel').hidden && $('track-index').value) o.track_index = Number($('track-index').value);
-  if ($('target-count').value === 'one') o.targets = [$('target').value.trim()];
+  const target = $('target').value.trim();
+  if (includeCP && !target) { $('target').focus(); throw appError('error.targetPick'); }
+  if (target) {
+    /* The table always shows five plans (target ±2 steps); short routes drop non-positive choices. */
+    o.targets = $('target-count').value === 'one'
+      ? [target]
+      : TrailTime.targetChoices(parseTarget(), o.target_step_minutes, 2).map((seconds) => TrailTime.elapsed(seconds));
+  }
   if (!includeCP || !state.inspection) return o;
   const rows = [...document.querySelectorAll('.cp-row')];
   if (rows.length) {
@@ -173,6 +181,8 @@ async function inspectFile() {
     state.inspection = response;
     renderCheckpoints(response);
     const r = response.inspection;
+    fillTargetOptions(TrailTime.estimateTarget(r.distance_m, r.ascent_m), false);
+    $('target-note').textContent = targetNote();
     $('file-state').hidden = false;
     $('file-state').textContent = inspectionState(response);
     const count = response.repair.repaired_count;
@@ -188,6 +198,7 @@ async function acceptFile(file) {
   ++state.version; state.controller?.abort(); state.inspecting = false;
   state.file = null; state.text = ''; state.inspection = null; clearResult();
   $('track-panel').hidden = true; $('track-index').innerHTML = ''; $('checkpoint-panel').hidden = true; $('manual-panel').hidden = true; $('manual-cps').value = '';
+  resetTargetSelect();
   refreshFileLabels(); busy();
   if (!file) return;
   if (!/\.gpx$/i.test(file.name)) return setStatus(()=>t('error.ext'),'error');
@@ -241,7 +252,7 @@ function renderCheckpoints(response, draft = null) {
     const position = hasMultiple
       ? `<label>${esc(t('cp.positionLabel'))}<select class="cp-position" aria-label="${esc(t('cp.positionAria',{name:cp.name}))}"><option value="">${esc(t('cp.positionPlaceholder'))}</option>${opts.map((p, i) => `<option value="${p.distance_m/1000}" ${override && Math.abs(override.distance_km*1000-p.distance_m)<.1 ? 'selected' : ''}>${esc(t('cp.pass',{pass:i+1,km:km(p.distance_m)}))}</option>`).join('')}</select></label>`
       : `<span class="cp-position-note">${combined ? esc(t('cp.combined')) : `${km(opts[0]?.distance_m ?? 0)} km`}</span>${offRoute ? `<label><input type="checkbox" class="cp-off-route"> ${esc(t('cp.offRoute',{meters:Math.round(opts[0].offset_m)}))}</label>` : ''}`;
-    return `<div class="cp-row ${(hasMultiple && !override) || offRoute ? 'needs-choice' : ''}" data-id="${esc(cp.id)}" data-name="${esc(cp.name)}"><label class="cp-name"><input class="cp-include" type="checkbox" ${cp.recognized ? 'checked' : ''} aria-label="${esc(t('cp.includeAria',{name:cp.name}))}">${esc(cp.name)}</label><div>${position}</div><label>${esc(t('cp.stay'))}<input class="cp-rest" type="number" min="0" max="10000" value="0" ${endpoint ? 'disabled' : ''} aria-label="${esc(t('cp.stayAria',{name:cp.name}))}"></label><label>${esc(t('cp.cutoff'))}<input class="cp-cutoff" type="text" maxlength="9" placeholder="${esc(t('cp.cutoffPlaceholder'))}" aria-label="${esc(t('cp.cutoffAria',{name:cp.name}))}"></label></div>`;
+    return `<div class="cp-row ${(hasMultiple && !override) || offRoute ? 'needs-choice' : ''}" data-id="${esc(cp.id)}" data-name="${esc(cp.name)}"><label class="cp-name"><input class="cp-include" type="checkbox" ${cp.recognized ? 'checked' : ''} aria-label="${esc(t('cp.includeAria',{name:cp.name}))}">${esc(cp.name)}</label><div>${position}</div><label>${esc(t('cp.stay'))}<select class="cp-rest"${endpoint ? ' disabled' : ''} aria-label="${esc(t('cp.stayAria',{name:cp.name}))}">${REST_MINUTES.map((minutes) => `<option value="${minutes}">${minutes}</option>`).join('')}</select></label><label>${esc(t('cp.cutoff'))}<input class="cp-cutoff" type="text" maxlength="9" placeholder="${esc(t('cp.cutoffPlaceholder'))}" aria-label="${esc(t('cp.cutoffAria',{name:cp.name}))}"></label></div>`;
   }).join('');
   if (draft) restoreCheckpointDraft(draft);
   if (ambiguous.length) $('advanced').open = true;
@@ -283,15 +294,15 @@ function renderResult(response) {
 }
 $('pace-form').addEventListener('submit', async (event) => {
   event.preventDefault(); if (state.generating || state.inspecting) return;
-  $('target').value = TrailTime.normalizeDuration($('target').value);
   if (!state.file || !state.text) { setStatus(()=>t('error.noFile'),'error'); $('drop-zone').focus(); return; }
-  if (!/^\d{1,4}:[0-5]\d(?::[0-5]\d)?$/.test($('target').value.trim()) || /^0+:00(?::00)?$/.test($('target').value.trim())) { setStatus(()=>t('error.targetFormat'),'error'); $('target').focus(); return; }
+  const target = $('target').value.trim();
+  if (!target) { setStatus(()=>t('error.targetPick'),'error'); $('target').focus(); return; }
+  if (!/^\d{1,4}:[0-5]\d(?::[0-5]\d)?$/.test(target) || /^0+:00(?::00)?$/.test(target)) { setStatus(()=>t('error.targetFormat'),'error'); $('target').focus(); return; }
   let settings;
   try { settings = options(true); } catch (e) { setStatus(()=>errorText(e),'error'); return; }
-  if (settings.targets) { delete settings.target_step_minutes; }
   clearResult(); state.generating = true; busy(); setStatus(()=>t('status.generating'));
   try {
-    const response = await api('/api/generate', {gpx:state.text, filename:state.file.name, target:$('target').value.trim(), options:settings});
+    const response = await api('/api/generate', {gpx:state.text, filename:state.file.name, target, options:settings});
     response.svg = TrailSVG.render(response.plan, {style: state.style, lang: lang()});
     state.result = response;
     $('file-state').textContent = inspectionState({inspection:response.plan.route});
@@ -308,12 +319,40 @@ for (const event of ['dragenter','dragover']) $('drop-zone').addEventListener(ev
 for (const event of ['dragleave','drop']) $('drop-zone').addEventListener(event, (e) => {e.preventDefault();$('drop-zone').classList.remove('dragover');});
 $('drop-zone').addEventListener('drop', (e) => acceptFile(e.dataTransfer.files[0]));
 $('track-index').addEventListener('change', () => {clearResult();state.inspection=null;inspectFile();});
-$('target').addEventListener('input', (event) => {
-  const masked = TrailTime.maskDuration(event.target.value);
-  if (masked !== event.target.value) event.target.value = masked;
-});
-$('target').addEventListener('blur', (event) => {
-  event.target.value = TrailTime.normalizeDuration(event.target.value);
+/* The finish time is picked from dropdown options, so it never needs typing or masking. */
+function parseTarget() {
+  const value = $('target').value.trim();
+  if (!value) return null;
+  const parts = value.split(':').map(Number);
+  return parts[0] * 3600 + parts[1] * 60 + (parts[2] || 0);
+}
+function resetTargetSelect() {
+  const select = $('target');
+  select.innerHTML = '';
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = t('form.targetPlaceholder');
+  select.append(placeholder);
+  select.value = '';
+}
+function fillTargetOptions(centerSeconds, keepSelected) {
+  const select = $('target');
+  const previous = keepSelected ? parseTarget() : null;
+  const choices = TrailTime.targetChoices(centerSeconds, Number($('target-step').value));
+  if (previous !== null && !choices.includes(previous)) choices.push(previous);
+  choices.sort((a, b) => a - b);
+  select.innerHTML = '';
+  for (const seconds of choices) {
+    const option = document.createElement('option');
+    option.value = TrailTime.elapsed(seconds);
+    option.textContent = TrailTime.elapsed(seconds);
+    select.append(option);
+  }
+  select.value = TrailTime.elapsed(previous !== null ? previous : centerSeconds);
+}
+$('target-step').addEventListener('change', () => {
+  const current = parseTarget();
+  if (current !== null) fillTargetOptions(current, true);
 });
 function targetNote() {
   return $('target-count').value==='one' ? t('form.targetNoteOne') : t('form.targetNoteStep',{minutes:$('target-step').value || '—'});
@@ -433,6 +472,16 @@ function wallpaperOptions() {
   if (device === 'custom') { options.width = $('wallpaper-width').value; options.height = $('wallpaper-height').value; }
   return options;
 }
+/* Presets cover the built-in devices; keep any other size selectable instead of blanking the box. */
+function setSelectValue(select, value) {
+  const text = String(value);
+  if (![...select.options].some((option) => option.value === text)) {
+    const option = document.createElement('option');
+    option.value = text; option.textContent = text;
+    select.append(option);
+  }
+  select.value = text;
+}
 function wallpaperError(error) {
   const code = error.code;
   const params = errorParams(error.params);
@@ -450,7 +499,7 @@ function drawWallpaper() {
     $('wallpaper-error').hidden = true;
     $('wallpaper-png').disabled = false; $('wallpaper-svg').disabled = false;
     if (options.device !== 'custom') {
-      $('wallpaper-width').value = layout.width; $('wallpaper-height').value = layout.height;
+      setSelectValue($('wallpaper-width'), layout.width); setSelectValue($('wallpaper-height'), layout.height);
     }
     $('wallpaper-width').disabled = options.device !== 'custom';
     $('wallpaper-height').disabled = options.device !== 'custom';
@@ -521,6 +570,10 @@ i18n.onChange(() => {
   busy();
   refreshFileLabels();
   $('target-note').textContent = targetNote();
+  if (!$('target').value) {
+    const placeholder = $('target').querySelector('option[value=""]');
+    if (placeholder) placeholder.textContent = t('form.targetPlaceholder');
+  }
   if (state.statusRender) $('status').textContent = state.statusRender();
   if (state.inspection) renderCheckpoints(state.inspection, checkpointDraft());
   if (state.result) {

@@ -25,7 +25,7 @@ test('八种语言词典键完全一致，占位符与中文一致', () => {
   assert.deepEqual(Object.keys(i18n.MESSAGES).sort(), [...SUPPORTED].sort());
   const zh = i18n.MESSAGES.zh;
   const zhKeys = Object.keys(zh).sort();
-  assert.equal(zhKeys.length, 309, '303 条文案加 6 个语言名键');
+  assert.equal(zhKeys.length, 311, '305 条文案加 6 个语言名键');
   for (const lang of SUPPORTED) {
     const table = i18n.MESSAGES[lang];
     assert.deepEqual(Object.keys(table).sort(), zhKeys, `${lang} 键集`);
@@ -262,8 +262,8 @@ test('非中文界面隐藏中文副标签，右上角用八语言下拉选择',
   assert.match(css, /#lang-select\{/);
   assert.match(css, /#lang-select\{[^}]*min-height:3[2-9]px/);
   assert.ok(!html.includes('data-lang-button'), '旧语言按钮应移除');
-  assert.ok(html.includes('frontend-v37'), '资源版本号应升级');
-  assert.ok(read('service-worker.js').includes('trail-pacer-static-v37'));
+  assert.ok(html.includes('frontend-v38'), '资源版本号应升级');
+  assert.ok(read('service-worker.js').includes('trail-pacer-static-v38'));
   const select = /<select id="lang-select"[\s\S]*?<\/select>/.exec(html);
   assert.ok(select, '缺少语言下拉');
   assert.match(select[0], /data-i18n-aria="lang\.group"/);

@@ -62,3 +62,25 @@ test('失焦补零成 HH:MM，非法输入返回空串',()=>{
  assert.equal(t.normalizeDuration(''),'');
  assert.equal(t.normalizeDuration('abc'),'');
 });
+
+test('目标完赛时间按距离与爬升估算，取整到 5 分钟',()=>{
+ const t=require('../web/pace-time.js');
+ // 平路 6 分钟/km，每 100 m 爬升 10 分钟，结果按 300 秒取整。
+ assert.equal(t.estimateTarget(55310,1906),31200);
+ assert.equal(t.elapsed(t.estimateTarget(55310,1906)),'08:40');
+ assert.equal(t.estimateTarget(1963,30),900);
+ assert.equal(t.estimateTarget(0,0),300);
+ assert.equal(t.estimateTarget(-5,-10),300,'负数按 0 处理');
+ assert.equal(t.estimateTarget(undefined,null),300,'非数字按 0 处理');
+});
+
+test('目标档位围绕中心值等间隔展开，只保留正数并去重',()=>{
+ const t=require('../web/pace-time.js');
+ const wide=t.targetChoices(31200,30);
+ assert.equal(wide.length,9);
+ assert.equal(wide[0],24000);
+ assert.equal(wide[wide.length-1],38400);
+ // 中心 15 分钟、间隔 30 分钟时 i=-4..4 只有 i>=0 为正。
+ assert.deepEqual(t.targetChoices(900,30),[900,2700,4500,6300,8100]);
+ assert.deepEqual(t.targetChoices(900,30,1),[900,2700]);
+});
