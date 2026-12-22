@@ -10,12 +10,12 @@
   <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="./favicon-16.png" sizes="16x16" type="image/png">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-  <link rel="stylesheet" href="./style.css?v=frontend-v39">
-  <script src="./i18n.js?v=frontend-v39" defer></script>
-  <script src="./pace-time.js?v=frontend-v39" defer></script>
-  <script src="./pace-svg.js?v=frontend-v39" defer></script>
-  <script src="./pace-wallpaper.js?v=frontend-v39" defer></script>
-  <script src="./app.js?v=frontend-v39" defer></script>
+  <link rel="stylesheet" href="./style.css?v=frontend-v40">
+  <script src="./i18n.js?v=frontend-v40" defer></script>
+  <script src="./pace-time.js?v=frontend-v40" defer></script>
+  <script src="./pace-svg.js?v=frontend-v40" defer></script>
+  <script src="./pace-wallpaper.js?v=frontend-v40" defer></script>
+  <script src="./app.js?v=frontend-v40" defer></script>
 </head>
 <body>
   <div class="page-shell">
@@ -76,15 +76,212 @@
               <p class="field-footnote" id="privacy-note" data-i18n="form.privacy">GPX 仅在浏览器内处理，不上传到服务器。</p>
             </div>
             <div class="time-field">
-              <label class="field-label" for="target"><span class="step-number">02</span> <span data-i18n="form.step2">目标完赛时间</span></label>
-              <div class="duration-wrap"><select id="target" name="target" aria-describedby="time-hint">
-                <option value="" data-i18n="form.targetPlaceholder" selected>上传 GPX 后自动估算</option>
+              <span class="field-label" id="target-label"><span class="step-number">02</span> <span data-i18n="form.step2">目标完赛时间</span></span>
+              <div class="duration-wrap"><select id="target-hour" name="target-hour" aria-labelledby="target-label" aria-describedby="time-hint">
+                <option value="" selected>—</option>
+                <option value="00">00</option>
+                <option value="01">01</option>
+                <option value="02">02</option>
+                <option value="03">03</option>
+                <option value="04">04</option>
+                <option value="05">05</option>
+                <option value="06">06</option>
+                <option value="07">07</option>
+                <option value="08">08</option>
+                <option value="09">09</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
+                <option value="13">13</option>
+                <option value="14">14</option>
+                <option value="15">15</option>
+                <option value="16">16</option>
+                <option value="17">17</option>
+                <option value="18">18</option>
+                <option value="19">19</option>
+                <option value="20">20</option>
+                <option value="21">21</option>
+                <option value="22">22</option>
+                <option value="23">23</option>
+                <option value="24">24</option>
+                <option value="25">25</option>
+                <option value="26">26</option>
+                <option value="27">27</option>
+                <option value="28">28</option>
+                <option value="29">29</option>
+                <option value="30">30</option>
+                <option value="31">31</option>
+                <option value="32">32</option>
+                <option value="33">33</option>
+                <option value="34">34</option>
+                <option value="35">35</option>
+                <option value="36">36</option>
+                <option value="37">37</option>
+                <option value="38">38</option>
+                <option value="39">39</option>
+                <option value="40">40</option>
+                <option value="41">41</option>
+                <option value="42">42</option>
+                <option value="43">43</option>
+                <option value="44">44</option>
+                <option value="45">45</option>
+                <option value="46">46</option>
+                <option value="47">47</option>
+                <option value="48">48</option>
+              </select><span class="time-sep" aria-hidden="true">:</span><select id="target-minute" name="target-minute" aria-labelledby="target-label" aria-describedby="time-hint">
+                <option value="" selected>—</option>
+                <option value="00">00</option>
+                <option value="01">01</option>
+                <option value="02">02</option>
+                <option value="03">03</option>
+                <option value="04">04</option>
+                <option value="05">05</option>
+                <option value="06">06</option>
+                <option value="07">07</option>
+                <option value="08">08</option>
+                <option value="09">09</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
+                <option value="13">13</option>
+                <option value="14">14</option>
+                <option value="15">15</option>
+                <option value="16">16</option>
+                <option value="17">17</option>
+                <option value="18">18</option>
+                <option value="19">19</option>
+                <option value="20">20</option>
+                <option value="21">21</option>
+                <option value="22">22</option>
+                <option value="23">23</option>
+                <option value="24">24</option>
+                <option value="25">25</option>
+                <option value="26">26</option>
+                <option value="27">27</option>
+                <option value="28">28</option>
+                <option value="29">29</option>
+                <option value="30">30</option>
+                <option value="31">31</option>
+                <option value="32">32</option>
+                <option value="33">33</option>
+                <option value="34">34</option>
+                <option value="35">35</option>
+                <option value="36">36</option>
+                <option value="37">37</option>
+                <option value="38">38</option>
+                <option value="39">39</option>
+                <option value="40">40</option>
+                <option value="41">41</option>
+                <option value="42">42</option>
+                <option value="43">43</option>
+                <option value="44">44</option>
+                <option value="45">45</option>
+                <option value="46">46</option>
+                <option value="47">47</option>
+                <option value="48">48</option>
+                <option value="49">49</option>
+                <option value="50">50</option>
+                <option value="51">51</option>
+                <option value="52">52</option>
+                <option value="53">53</option>
+                <option value="54">54</option>
+                <option value="55">55</option>
+                <option value="56">56</option>
+                <option value="57">57</option>
+                <option value="58">58</option>
+                <option value="59">59</option>
               </select></div>
               <p id="time-hint" class="time-hint" data-i18n="form.timeHint">按自己的节奏，给终点一个时间。</p>
               <span class="target-note" id="target-note" data-i18n="form.targetNote">五档参考方案 · 相邻间隔 30 分钟</span>
               <div class="race-start-field">
-                <label class="field-label" for="start-time"><span class="step-number">03</span> <span data-i18n="form.step3">发枪时间</span> <span class="required-note" data-i18n="form.required">必填</span></label>
-                <input id="start-time" name="start-time" type="time" required value="07:00" aria-describedby="start-time-hint">
+                <span class="field-label" id="start-label"><span class="step-number">03</span> <span data-i18n="form.step3">发枪时间</span> <span class="required-note" data-i18n="form.required">必填</span></span>
+                <div class="start-time-wrap"><select id="start-hour" name="start-hour" aria-labelledby="start-label" aria-describedby="start-time-hint">
+                <option value="00">00</option>
+                <option value="01">01</option>
+                <option value="02">02</option>
+                <option value="03">03</option>
+                <option value="04">04</option>
+                <option value="05">05</option>
+                <option value="06">06</option>
+                <option value="07" selected>07</option>
+                <option value="08">08</option>
+                <option value="09">09</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
+                <option value="13">13</option>
+                <option value="14">14</option>
+                <option value="15">15</option>
+                <option value="16">16</option>
+                <option value="17">17</option>
+                <option value="18">18</option>
+                <option value="19">19</option>
+                <option value="20">20</option>
+                <option value="21">21</option>
+                <option value="22">22</option>
+                <option value="23">23</option>
+                </select><span class="time-sep" aria-hidden="true">:</span><select id="start-minute" name="start-minute" aria-labelledby="start-label" aria-describedby="start-time-hint">
+                <option value="00" selected>00</option>
+                <option value="01">01</option>
+                <option value="02">02</option>
+                <option value="03">03</option>
+                <option value="04">04</option>
+                <option value="05">05</option>
+                <option value="06">06</option>
+                <option value="07">07</option>
+                <option value="08">08</option>
+                <option value="09">09</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
+                <option value="13">13</option>
+                <option value="14">14</option>
+                <option value="15">15</option>
+                <option value="16">16</option>
+                <option value="17">17</option>
+                <option value="18">18</option>
+                <option value="19">19</option>
+                <option value="20">20</option>
+                <option value="21">21</option>
+                <option value="22">22</option>
+                <option value="23">23</option>
+                <option value="24">24</option>
+                <option value="25">25</option>
+                <option value="26">26</option>
+                <option value="27">27</option>
+                <option value="28">28</option>
+                <option value="29">29</option>
+                <option value="30">30</option>
+                <option value="31">31</option>
+                <option value="32">32</option>
+                <option value="33">33</option>
+                <option value="34">34</option>
+                <option value="35">35</option>
+                <option value="36">36</option>
+                <option value="37">37</option>
+                <option value="38">38</option>
+                <option value="39">39</option>
+                <option value="40">40</option>
+                <option value="41">41</option>
+                <option value="42">42</option>
+                <option value="43">43</option>
+                <option value="44">44</option>
+                <option value="45">45</option>
+                <option value="46">46</option>
+                <option value="47">47</option>
+                <option value="48">48</option>
+                <option value="49">49</option>
+                <option value="50">50</option>
+                <option value="51">51</option>
+                <option value="52">52</option>
+                <option value="53">53</option>
+                <option value="54">54</option>
+                <option value="55">55</option>
+                <option value="56">56</option>
+                <option value="57">57</option>
+                <option value="58">58</option>
+                <option value="59">59</option>
+                </select></div>
                 <p id="start-time-hint" class="time-hint" data-i18n="form.startHint">填写比赛当地时间，用于计算到站钟点与跨日。</p>
               </div>
             </div>

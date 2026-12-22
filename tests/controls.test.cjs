@@ -22,22 +22,36 @@ const selectedValue = (block) => {
   return match[1];
 };
 
-test('页面与脚本都不再有数字输入框', () => {
+test('页面与脚本都不再有数字或时间输入框', () => {
   assert.ok(!/type="number"/.test(html), 'index.html 不应再有 number 输入');
   assert.ok(!/type="number"/.test(app), 'app.js 不应再渲染 number 输入');
+  assert.ok(!/type="time"/.test(html), 'index.html 不应再有 time 输入');
+  assert.ok(!/id="start-time"/.test(html), '旧发枪时间输入框应移除');
+  assert.ok(!/id="target"/.test(html), '旧目标时间单下拉应移除');
 });
 
-test('目标完赛时间是带占位项的下拉框', () => {
-  const target = selectBlock('target');
-  assert.match(target, /<option value="" data-i18n="form\.targetPlaceholder" selected>/);
+test('目标完赛时间拆成小时与分钟两个下拉框，均带占位项', () => {
+  const hour = selectBlock('target-hour');
+  const minute = selectBlock('target-minute');
+  assert.match(hour, /^<select id="target-hour" name="target-hour"[^>]*aria-labelledby="target-label"[^>]*aria-describedby="time-hint"/);
+  assert.match(minute, /^<select id="target-minute" name="target-minute"[^>]*aria-labelledby="target-label"[^>]*aria-describedby="time-hint"/);
+  assert.match(hour, /<option value="" selected>—<\/option>/);
+  assert.match(minute, /<option value="" selected>—<\/option>/);
+  assert.equal(selectedValue(hour), '', '小时默认选中占位项');
+  assert.equal(selectedValue(minute), '', '分钟默认选中占位项');
+  assert.deepEqual(optionValues(hour), ['', ...Array.from({length: 49}, (_, h) => String(h).padStart(2, '0'))]);
+  assert.deepEqual(optionValues(minute), ['', ...Array.from({length: 60}, (_, m) => String(m).padStart(2, '0'))]);
 });
 
-test('发枪时间默认 07:00，仍为必填的 time 输入', () => {
-  const start = /<input id="start-time"[^>]*>/.exec(html);
-  assert.ok(start, '缺少发枪时间');
-  assert.match(start[0], /type="time"/);
-  assert.match(start[0], /\srequired/);
-  assert.match(start[0], /value="07:00"/);
+test('发枪时间拆成小时与分钟两个下拉框，默认 07:00', () => {
+  const hour = selectBlock('start-hour');
+  const minute = selectBlock('start-minute');
+  assert.match(hour, /^<select id="start-hour" name="start-hour"[^>]*aria-labelledby="start-label"[^>]*aria-describedby="start-time-hint"/);
+  assert.match(minute, /^<select id="start-minute" name="start-minute"[^>]*aria-labelledby="start-label"[^>]*aria-describedby="start-time-hint"/);
+  assert.deepEqual(optionValues(hour), Array.from({length: 24}, (_, h) => String(h).padStart(2, '0')));
+  assert.deepEqual(optionValues(minute), Array.from({length: 60}, (_, m) => String(m).padStart(2, '0')));
+  assert.equal(selectedValue(hour), '07');
+  assert.equal(selectedValue(minute), '00');
 });
 
 test('高级选项的五个数值都改成下拉框，默认值不变', () => {
@@ -85,15 +99,15 @@ test('站点停留用下拉框渲染，目标时间由估算值构建', () => {
   assert.match(app, /TrailTime\.estimateTarget\(/);
   assert.match(app, /TrailTime\.targetChoices\(/);
   assert.ok(!/maskDuration|normalizeDuration/.test(app), '目标时间已是下拉框，不再做输入掩码');
+  assert.ok(!/fillTargetOptions/.test(app), '旧的单下拉填充逻辑应删除');
+  assert.ok(!/\$\('target'\)/.test(app), 'app.js 不应再访问旧 #target');
+  assert.ok(!/\$\('start-time'\)/.test(app), 'app.js 不应再访问旧 #start-time');
 });
 
-test('结果表格只生成五档目标方案，下拉本身保持九档', () => {
+test('结果表格只生成五档目标方案', () => {
   const {targetChoices} = require('../web/pace-time.js');
   // 引擎收到的 targets：目标 ±2 个间隔 = 5 列。
   assert.match(app, /TrailTime\.targetChoices\(parseTarget\(\),\s*o\.target_step_minutes,\s*2\)/);
-  // 下拉仍用默认 span=4（9 档），不跟随表格收紧到五档。
-  assert.match(app, /TrailTime\.targetChoices\(centerSeconds,\s*Number\(\$\('target-step'\)\.value\)\)/);
   const table = targetChoices(31200, 30, 2).map((seconds) => `${Math.floor(seconds / 3600)}:${String((seconds % 3600) / 60).padStart(2, '0')}`);
   assert.deepEqual(table, ['7:40', '8:10', '8:40', '9:10', '9:40']);
-  assert.equal(targetChoices(31200, 30).length, 9, '#target 下拉仍为 9 档');
 });

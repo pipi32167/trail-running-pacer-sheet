@@ -2,7 +2,7 @@
 const i18n = globalThis.TrailI18n;
 const t = (key, params) => i18n.t(key, params);
 const documentURL = document.currentScript.src;
-const ASSET_VERSION = 'frontend-v39';
+const ASSET_VERSION = 'frontend-v40';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register(new URL(`./service-worker.js?v=${ASSET_VERSION}`,documentURL)).then(()=>navigator.serviceWorker.ready).then(()=>{
     state.offlineReady = true; $('privacy-note').textContent=t('form.privacyCached');
@@ -57,17 +57,22 @@ function busy() {
 function planName(plan) { return plan.name && plan.name !== 'route' ? plan.name : t('route.unnamed'); }
 function clearResult() { if (state.result) setStatus(()=>t('status.modified')); state.result = null; $('results').hidden = true; $('wallpaper-panel').hidden = false; $('wallpaper-open').setAttribute('aria-expanded','true'); }
 function numeric(id) { const input = $(id); const v = input.value.trim(); if (!v || !input.checkValidity() || !Number.isFinite(Number(v))) throw appError('error.optionNumber',{field:FIELD_KEYS[id]||id}); return Number(v); }
+function startValue() { return `${$('start-hour').value}:${$('start-minute').value}`; }
+function targetValue() {
+  const hour = $('target-hour').value, minute = $('target-minute').value;
+  return hour && minute ? `${hour}:${minute}` : '';
+}
 function options(includeCP = false) {
-  const startTime = $('start-time').value;
+  const startTime = startValue();
   if (includeCP && !/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime)) {
-    $('start-time').focus();
+    $('start-hour').focus();
     throw appError('error.startRequired');
   }
   const o = {ascent_smoothing_m: numeric('ascent-window'), ascent_threshold_m: numeric('ascent-threshold'), ascent_km_per_100m: numeric('ascent-factor'), fatigue_rate: numeric('fatigue') / 100, target_step_minutes: numeric('target-step'), secondary_display: $('secondary-display').value, lang: lang()};
   if (startTime) o.start_time = startTime;
   if (!$('track-panel').hidden && $('track-index').value) o.track_index = Number($('track-index').value);
-  const target = $('target').value.trim();
-  if (includeCP && !target) { $('target').focus(); throw appError('error.targetPick'); }
+  const target = targetValue();
+  if (includeCP && !target) { $('target-hour').focus(); throw appError('error.targetPick'); }
   if (target) {
     /* The table always shows five plans (target ±2 steps); short routes drop non-positive choices. */
     o.targets = $('target-count').value === 'one'
@@ -181,7 +186,7 @@ async function inspectFile() {
     state.inspection = response;
     renderCheckpoints(response);
     const r = response.inspection;
-    fillTargetOptions(TrailTime.estimateTarget(r.distance_m, r.ascent_m), false);
+    setTargetEstimate(TrailTime.estimateTarget(r.distance_m, r.ascent_m));
     $('target-note').textContent = targetNote();
     $('file-state').hidden = false;
     $('file-state').textContent = inspectionState(response);
@@ -198,7 +203,7 @@ async function acceptFile(file) {
   ++state.version; state.controller?.abort(); state.inspecting = false;
   state.file = null; state.text = ''; state.inspection = null; clearResult();
   $('track-panel').hidden = true; $('track-index').innerHTML = ''; $('checkpoint-panel').hidden = true; $('manual-panel').hidden = true; $('manual-cps').value = '';
-  resetTargetSelect();
+  resetTargetSelects();
   refreshFileLabels(); busy();
   if (!file) return;
   if (!/\.gpx$/i.test(file.name)) return setStatus(()=>t('error.ext'),'error');
@@ -269,7 +274,7 @@ function renderProfile(response) {
 }
 function renderResult(response) {
   const p = response.plan, route = p.route, current = lang();
-  const central = $('target').value.trim().split(':').map(Number); const target = central[0]*3600+central[1]*60+(central[2]||0);
+  const central = targetValue().split(':').map(Number); const target = central[0]*3600+central[1]*60;
   $('result-title').textContent = planName(p);
   $('route-stats').innerHTML = [[t('result.statDistance'),(route.distance_m/1000).toFixed(2),'km'],[t('result.statAscent'),Math.round(route.ascent_m),'m'],[t('result.statDescent'),Math.round(route.descent_m),'m'],[t('result.statEquivalent'),route.eq_distance_km.toFixed(2),'km']].map(([label,value,unit]) => `<div class="stat"><span class="stat-label">${label}</span><span class="stat-value">${value}<small>${unit}</small></span></div>`).join('');
   const label = {pace:t('option.pace'),equivalent_pace:t('option.eqPace'),arrival_time:t('time.elapsed')}[p.parameters.secondary_display];
@@ -295,9 +300,9 @@ function renderResult(response) {
 $('pace-form').addEventListener('submit', async (event) => {
   event.preventDefault(); if (state.generating || state.inspecting) return;
   if (!state.file || !state.text) { setStatus(()=>t('error.noFile'),'error'); $('drop-zone').focus(); return; }
-  const target = $('target').value.trim();
-  if (!target) { setStatus(()=>t('error.targetPick'),'error'); $('target').focus(); return; }
-  if (!/^\d{1,4}:[0-5]\d(?::[0-5]\d)?$/.test(target) || /^0+:00(?::00)?$/.test(target)) { setStatus(()=>t('error.targetFormat'),'error'); $('target').focus(); return; }
+  const target = targetValue();
+  if (!target) { setStatus(()=>t('error.targetPick'),'error'); $('target-hour').focus(); return; }
+  if (!/^\d{1,4}:[0-5]\d(?::[0-5]\d)?$/.test(target) || /^0+:00(?::00)?$/.test(target)) { setStatus(()=>t('error.targetFormat'),'error'); $('target-hour').focus(); return; }
   let settings;
   try { settings = options(true); } catch (e) { setStatus(()=>errorText(e),'error'); return; }
   clearResult(); state.generating = true; busy(); setStatus(()=>t('status.generating'));
@@ -319,41 +324,22 @@ for (const event of ['dragenter','dragover']) $('drop-zone').addEventListener(ev
 for (const event of ['dragleave','drop']) $('drop-zone').addEventListener(event, (e) => {e.preventDefault();$('drop-zone').classList.remove('dragover');});
 $('drop-zone').addEventListener('drop', (e) => acceptFile(e.dataTransfer.files[0]));
 $('track-index').addEventListener('change', () => {clearResult();state.inspection=null;inspectFile();});
-/* The finish time is picked from dropdown options, so it never needs typing or masking. */
+/* Target finish time is chosen from hour and minute selects, so it never needs typing or masking. */
 function parseTarget() {
-  const value = $('target').value.trim();
+  const value = targetValue();
   if (!value) return null;
   const parts = value.split(':').map(Number);
-  return parts[0] * 3600 + parts[1] * 60 + (parts[2] || 0);
+  return parts[0] * 3600 + parts[1] * 60;
 }
-function resetTargetSelect() {
-  const select = $('target');
-  select.innerHTML = '';
-  const placeholder = document.createElement('option');
-  placeholder.value = '';
-  placeholder.textContent = t('form.targetPlaceholder');
-  select.append(placeholder);
-  select.value = '';
+function resetTargetSelects() {
+  $('target-hour').value = '';
+  $('target-minute').value = '';
 }
-function fillTargetOptions(centerSeconds, keepSelected) {
-  const select = $('target');
-  const previous = keepSelected ? parseTarget() : null;
-  const choices = TrailTime.targetChoices(centerSeconds, Number($('target-step').value));
-  if (previous !== null && !choices.includes(previous)) choices.push(previous);
-  choices.sort((a, b) => a - b);
-  select.innerHTML = '';
-  for (const seconds of choices) {
-    const option = document.createElement('option');
-    option.value = TrailTime.elapsed(seconds);
-    option.textContent = TrailTime.elapsed(seconds);
-    select.append(option);
-  }
-  select.value = TrailTime.elapsed(previous !== null ? previous : centerSeconds);
+/* Estimates can exceed the 48-hour options, so add the hour option when needed. */
+function setTargetEstimate(seconds) {
+  setSelectValue($('target-hour'), String(Math.floor(seconds / 3600)).padStart(2, '0'));
+  $('target-minute').value = String(Math.floor(seconds / 60) % 60).padStart(2, '0');
 }
-$('target-step').addEventListener('change', () => {
-  const current = parseTarget();
-  if (current !== null) fillTargetOptions(current, true);
-});
 function targetNote() {
   return $('target-count').value==='one' ? t('form.targetNoteOne') : t('form.targetNoteStep',{minutes:$('target-step').value || '—'});
 }
@@ -570,10 +556,6 @@ i18n.onChange(() => {
   busy();
   refreshFileLabels();
   $('target-note').textContent = targetNote();
-  if (!$('target').value) {
-    const placeholder = $('target').querySelector('option[value=""]');
-    if (placeholder) placeholder.textContent = t('form.targetPlaceholder');
-  }
   if (state.statusRender) $('status').textContent = state.statusRender();
   if (state.inspection) renderCheckpoints(state.inspection, checkpointDraft());
   if (state.result) {
