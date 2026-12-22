@@ -63,15 +63,15 @@ test('失焦补零成 HH:MM，非法输入返回空串',()=>{
  assert.equal(t.normalizeDuration('abc'),'');
 });
 
-test('目标完赛时间按距离与爬升估算，取整到 5 分钟',()=>{
+test('目标完赛时间按距离与爬升估算，圆整到最近的半小时',()=>{
  const t=require('../web/pace-time.js');
- // 平路 6 分钟/km，每 100 m 爬升 10 分钟，结果按 300 秒取整。
- assert.equal(t.estimateTarget(55310,1906),31200);
- assert.equal(t.elapsed(t.estimateTarget(55310,1906)),'08:40');
- assert.equal(t.estimateTarget(1963,30),900);
- assert.equal(t.estimateTarget(0,0),300);
- assert.equal(t.estimateTarget(-5,-10),300,'负数按 0 处理');
- assert.equal(t.estimateTarget(undefined,null),300,'非数字按 0 处理');
+ // 平路 6 分钟/km，每 100 m 爬升 10 分钟，结果按 1800 秒四舍五入，最低 1800 秒。
+ assert.equal(t.estimateTarget(55310,1906),30600);
+ assert.equal(t.elapsed(t.estimateTarget(55310,1906)),'08:30');
+ assert.equal(t.estimateTarget(1963,30),1800);
+ assert.equal(t.estimateTarget(0,0),1800);
+ assert.equal(t.estimateTarget(-5,-10),1800,'负数按 0 处理');
+ assert.equal(t.estimateTarget(undefined,null),1800,'非数字按 0 处理');
 });
 
 test('目标档位围绕中心值等间隔展开，只保留正数并去重',()=>{

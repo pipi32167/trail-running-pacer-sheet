@@ -262,8 +262,8 @@ test('非中文界面隐藏中文副标签，右上角用八语言下拉选择',
   assert.match(css, /#lang-select\{/);
   assert.match(css, /#lang-select\{[^}]*min-height:3[2-9]px/);
   assert.ok(!html.includes('data-lang-button'), '旧语言按钮应移除');
-  assert.ok(html.includes('frontend-v38'), '资源版本号应升级');
-  assert.ok(read('service-worker.js').includes('trail-pacer-static-v38'));
+  assert.ok(html.includes('frontend-v39'), '资源版本号应升级');
+  assert.ok(read('service-worker.js').includes('trail-pacer-static-v39'));
   const select = /<select id="lang-select"[\s\S]*?<\/select>/.exec(html);
   assert.ok(select, '缺少语言下拉');
   assert.match(select[0], /data-i18n-aria="lang\.group"/);

@@ -40,11 +40,11 @@
     const hour=digits.length>2?digits.slice(0,-2):digits,minute=digits.length>2?digits.slice(-2):'';
     return `${hour.padStart(2,'0')}:${minute.padStart(2,'0')}`;
   }
-  /* Finish time estimate: 6 min/km flat plus 10 min per 100 m of ascent, rounded to 5 min. */
+  /* Finish time estimate: 6 min/km flat plus 10 min per 100 m of ascent, rounded to 30 min. */
   const positive = value => { const n = Number(value); return Number.isFinite(n) && n > 0 ? n : 0; };
   function estimateTarget(distanceM, ascentM) {
     const seconds = positive(distanceM) / 1000 * 360 + positive(ascentM) / 100 * 600;
-    return Math.max(300, Math.round(seconds / 300) * 300);
+    return Math.max(1800, Math.round(seconds / 1800) * 1800);
   }
   /* Candidate finish times around the estimate; only positive times are usable. */
   function targetChoices(centerSeconds, stepMinutes, span = 4) {
