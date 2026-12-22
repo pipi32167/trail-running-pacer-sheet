@@ -2,14 +2,14 @@
 const i18n = globalThis.TrailI18n;
 const t = (key, params) => i18n.t(key, params);
 const documentURL = document.currentScript.src;
-const ASSET_VERSION = 'frontend-v36';
+const ASSET_VERSION = 'frontend-v37';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register(new URL(`./service-worker.js?v=${ASSET_VERSION}`,documentURL)).then(()=>navigator.serviceWorker.ready).then(()=>{
     state.offlineReady = true; $('privacy-note').textContent=t('form.privacyCached');
   }).catch(()=>{});
 }
 const $ = (id) => document.getElementById(id);
-const state = {file: null, text: '', inspection: null, result: null, inspecting: false, generating: false, version: 0, controller: null, style: 'paper', statusRender: null, offlineReady: false};
+const state = {file: null, text: '', inspection: null, result: null, inspecting: false, generating: false, version: 0, controller: null, style: 'night', statusRender: null, offlineReady: false};
 const FIELD_KEYS = {'ascent-window':'ascent_smoothing_m','ascent-threshold':'ascent_threshold_m','ascent-factor':'ascent_km_per_100m','fatigue':'fatigue_rate','target-step':'target_step_minutes'};
 const MAX_SIZE = 12 * 1024 * 1024;
 const fmt = TrailTime.elapsed;
@@ -54,7 +54,7 @@ function busy() {
   }
 }
 function planName(plan) { return plan.name && plan.name !== 'route' ? plan.name : t('route.unnamed'); }
-function clearResult() { if (state.result) setStatus(()=>t('status.modified')); state.result = null; $('results').hidden = true; $('wallpaper-panel').hidden = true; $('wallpaper-open').setAttribute('aria-expanded','false'); }
+function clearResult() { if (state.result) setStatus(()=>t('status.modified')); state.result = null; $('results').hidden = true; $('wallpaper-panel').hidden = false; $('wallpaper-open').setAttribute('aria-expanded','true'); }
 function numeric(id) { const input = $(id); const v = input.value.trim(); if (!v || !input.checkValidity() || !Number.isFinite(Number(v))) throw appError('error.optionNumber',{field:FIELD_KEYS[id]||id}); return Number(v); }
 function options(includeCP = false) {
   const startTime = $('start-time').value;
@@ -296,6 +296,7 @@ $('pace-form').addEventListener('submit', async (event) => {
     state.result = response;
     $('file-state').textContent = inspectionState({inspection:response.plan.route});
     renderResult(response);
+    if (!$('wallpaper-panel').hidden) drawWallpaper();
     setStatus(()=>t('status.generated'),'success');
     $('results').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
   } catch (e) { routeError(e); }
@@ -361,7 +362,7 @@ function tableTokens(key) {
   };
 }
 function applyStyle(key) {
-  state.style = TrailSVG.STYLES[key] ? key : 'paper';
+  state.style = TrailSVG.STYLES[key] ? key : 'night';
   for (const [name, value] of Object.entries(tableTokens(state.style))) document.documentElement.style.setProperty(name, value);
   if ($('table-style').value !== state.style) $('table-style').value = state.style;
   if (!state.result) return;
@@ -379,7 +380,7 @@ function fillStyleOptions() {
 }
 fillStyleOptions();
 $('table-style').addEventListener('change', (event) => applyStyle(event.target.value));
-applyStyle('paper');
+applyStyle('night');
 
 /* ---- 手机壁纸导出 ---- */
 const WALL = TrailWallpaper;
@@ -399,7 +400,7 @@ function fillDeviceOptions() {
 fillDeviceOptions();
 $('wallpaper-device').value = 'iphone-61';
 /* Theme swatches: the chip shows the actual gradient so the choice reads without opening it. */
-state.wallTheme = 'moss';
+state.wallTheme = 'mossLight';
 function fillThemeSwatches() {
   const list = $('wallpaper-theme-list');
   list.innerHTML = '';

@@ -10,12 +10,12 @@
   <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="./favicon-16.png" sizes="16x16" type="image/png">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-  <link rel="stylesheet" href="./style.css?v=frontend-v36">
-  <script src="./i18n.js?v=frontend-v36" defer></script>
-  <script src="./pace-time.js?v=frontend-v36" defer></script>
-  <script src="./pace-svg.js?v=frontend-v36" defer></script>
-  <script src="./pace-wallpaper.js?v=frontend-v36" defer></script>
-  <script src="./app.js?v=frontend-v36" defer></script>
+  <link rel="stylesheet" href="./style.css?v=frontend-v37">
+  <script src="./i18n.js?v=frontend-v37" defer></script>
+  <script src="./pace-time.js?v=frontend-v37" defer></script>
+  <script src="./pace-svg.js?v=frontend-v37" defer></script>
+  <script src="./pace-wallpaper.js?v=frontend-v37" defer></script>
+  <script src="./app.js?v=frontend-v37" defer></script>
 </head>
 <body>
   <div class="page-shell">
@@ -115,13 +115,13 @@
       <div class="under-form"><span><span class="blue-dot"></span> <span data-i18n="underForm.left">体感一致 · 随地形调整配速</span></span><span data-i18n="underForm.right">每一段山路，都值得好好计划。</span></div>
 
       <section id="results" class="results" hidden aria-labelledby="result-title">
-        <div class="result-heading"><div><p class="eyebrow" data-i18n="results.eyebrow">YOUR TRAIL PLAN / 配速计划</p><h2 id="result-title" data-i18n="results.title">你的山野节奏</h2></div><div class="exports" data-i18n-aria="results.exportsAria" aria-label="下载配速表"><button type="button" data-export="svg" class="button button-small">SVG</button><button type="button" data-export="png" class="button button-small">PNG</button><button type="button" data-export="csv" class="button button-small">CSV</button><button id="wallpaper-open" type="button" class="button button-small" aria-expanded="false" aria-controls="wallpaper-panel" data-i18n="results.wallpaper">壁纸</button><label class="export-style" for="table-style"><span data-i18n="results.colorLabel">图颜色</span><select id="table-style"></select></label><button id="print" type="button" class="button button-small" data-i18n="results.print">打印</button></div></div>
+        <div class="result-heading"><div><p class="eyebrow" data-i18n="results.eyebrow">YOUR TRAIL PLAN / 配速计划</p><h2 id="result-title" data-i18n="results.title">你的山野节奏</h2></div><div class="exports" data-i18n-aria="results.exportsAria" aria-label="下载配速表"><button type="button" data-export="svg" class="button button-small">SVG</button><button type="button" data-export="png" class="button button-small">PNG</button><button type="button" data-export="csv" class="button button-small">CSV</button><button id="wallpaper-open" type="button" class="button button-small" aria-expanded="true" aria-controls="wallpaper-panel" data-i18n="results.wallpaper">壁纸</button><label class="export-style" for="table-style"><span data-i18n="results.colorLabel">图颜色</span><select id="table-style"></select></label><button id="print" type="button" class="button button-small" data-i18n="results.print">打印</button></div></div>
         <div id="route-stats" class="route-stats"></div>
         <div class="profile-paper"><div class="profile-heading"><span data-i18n="results.profileTitle">沿途的起伏</span><span data-i18n="results.profileSub">高程轮廓 · 100 m 平滑，仅作路线示意</span></div><svg id="elevation-chart" viewBox="0 0 1080 180" role="img" data-i18n-aria="results.chartAria" aria-label="路线高程曲线"></svg></div>
         <div id="result-notes" class="result-notes"></div>
         <div class="table-paper"><div class="table-topline"><span>CHECKPOINT NOTES</span><span id="table-legend"></span><span class="mobile-table-hint" data-i18n="results.mobileHint">左右滑动查看全部方案 →</span></div><div class="table-scroll" tabindex="0" role="region" data-i18n-aria="results.tableAria" aria-label="配速表，可横向滚动"><table id="pace-table"></table></div></div>
         <details class="calculation-notes"><summary data-i18n="results.notesTitle">计算说明与路线提示</summary><div id="calculation-detail"></div></details>
-        <section id="wallpaper-panel" class="wallpaper-panel" hidden aria-labelledby="wallpaper-title">
+        <section id="wallpaper-panel" class="wallpaper-panel" aria-labelledby="wallpaper-title">
           <div class="wallpaper-heading"><div><p class="eyebrow" data-i18n="wall.eyebrow">HOME SCREEN / 手机壁纸</p><h3 id="wallpaper-title" data-i18n="wall.title">把配速表放进手机</h3></div><p data-i18n="wall.desc">按原版表格等比缩小，上下补留白，保留全部站点与方案。</p></div>
           <div class="wallpaper-body">
             <div class="wallpaper-stage"><div id="wallpaper-frame" class="wallpaper-frame"><div id="wallpaper-preview" class="wallpaper-preview"></div><div id="wallpaper-mask" class="wallpaper-mask" hidden></div></div></div>
