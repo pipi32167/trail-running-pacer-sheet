@@ -119,3 +119,13 @@ test('结果表格只生成五档目标方案', () => {
   const table = targetChoices(31200, 30, 2).map((seconds) => `${Math.floor(seconds / 3600)}:${String((seconds % 3600) / 60).padStart(2, '0')}`);
   assert.deepEqual(table, ['7:40', '8:10', '8:40', '9:10', '9:40']);
 });
+
+test('生成成功后自动滚动到页面底部查看壁纸与页脚', () => {
+  const submit = app.slice(app.indexOf("$('pace-form').addEventListener('submit'"), app.indexOf("$('gpx-file').addEventListener"));
+  assert.ok(!/scrollIntoView/.test(submit), '生成后不应再只滚到结果区顶部');
+  assert.match(
+    submit,
+    /renderResult\(response\);\s*if \(!\$\('wallpaper-panel'\)\.hidden\) drawWallpaper\(\);\s*setStatus\(\(\)=>t\('status\.generated'\),'success'\);\s*const reduce = window\.matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches;\s*window\.scrollTo\(\{ top: document\.documentElement\.scrollHeight, behavior: reduce \? 'instant' : 'smooth' \}\);/,
+    '生成成功、壁纸绘制与状态更新后再滚到页面最底部'
+  );
+});
