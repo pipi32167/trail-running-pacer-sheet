@@ -2,15 +2,16 @@
 const i18n = globalThis.TrailI18n;
 const t = (key, params) => i18n.t(key, params);
 const documentURL = document.currentScript.src;
-const ASSET_VERSION = 'frontend-v32';
+const ASSET_VERSION = 'frontend-v41';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register(new URL(`./service-worker.js?v=${ASSET_VERSION}`,documentURL)).then(()=>navigator.serviceWorker.ready).then(()=>{
     state.offlineReady = true; $('privacy-note').textContent=t('form.privacyCached');
   }).catch(()=>{});
 }
 const $ = (id) => document.getElementById(id);
-const state = {file: null, text: '', inspection: null, result: null, inspecting: false, generating: false, version: 0, controller: null, style: 'paper', statusRender: null, offlineReady: false};
+const state = {file: null, text: '', inspection: null, result: null, inspecting: false, generating: false, version: 0, controller: null, style: 'night', statusRender: null, offlineReady: false};
 const FIELD_KEYS = {'ascent-window':'ascent_smoothing_m','ascent-threshold':'ascent_threshold_m','ascent-factor':'ascent_km_per_100m','fatigue':'fatigue_rate','target-step':'target_step_minutes'};
+const REST_MINUTES = [0, 1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120];
 const MAX_SIZE = 12 * 1024 * 1024;
 const fmt = TrailTime.elapsed;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -54,18 +55,30 @@ function busy() {
   }
 }
 function planName(plan) { return plan.name && plan.name !== 'route' ? plan.name : t('route.unnamed'); }
-function clearResult() { if (state.result) setStatus(()=>t('status.modified')); state.result = null; $('results').hidden = true; $('wallpaper-panel').hidden = true; $('wallpaper-open').setAttribute('aria-expanded','false'); }
+function clearResult() { if (state.result) setStatus(()=>t('status.modified')); state.result = null; $('results').hidden = true; $('wallpaper-panel').hidden = false; $('wallpaper-open').setAttribute('aria-expanded','true'); }
 function numeric(id) { const input = $(id); const v = input.value.trim(); if (!v || !input.checkValidity() || !Number.isFinite(Number(v))) throw appError('error.optionNumber',{field:FIELD_KEYS[id]||id}); return Number(v); }
+function startValue() { return `${$('start-hour').value}:${$('start-minute').value}`; }
+function targetValue() {
+  const hour = $('target-hour').value, minute = $('target-minute').value;
+  return hour && minute ? `${hour}:${minute}` : '';
+}
 function options(includeCP = false) {
-  const startTime = $('start-time').value;
+  const startTime = startValue();
   if (includeCP && !/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime)) {
-    $('start-time').focus();
+    $('start-hour').focus();
     throw appError('error.startRequired');
   }
   const o = {ascent_smoothing_m: numeric('ascent-window'), ascent_threshold_m: numeric('ascent-threshold'), ascent_km_per_100m: numeric('ascent-factor'), fatigue_rate: numeric('fatigue') / 100, target_step_minutes: numeric('target-step'), secondary_display: $('secondary-display').value, lang: lang()};
   if (startTime) o.start_time = startTime;
   if (!$('track-panel').hidden && $('track-index').value) o.track_index = Number($('track-index').value);
-  if ($('target-count').value === 'one') o.targets = [$('target').value.trim()];
+  const target = targetValue();
+  if (includeCP && !target) { $('target-hour').focus(); throw appError('error.targetPick'); }
+  if (target) {
+    /* The table always shows five plans (target ±2 steps); short routes drop non-positive choices. */
+    o.targets = $('target-count').value === 'one'
+      ? [target]
+      : TrailTime.targetChoices(parseTarget(), o.target_step_minutes, 2).map((seconds) => TrailTime.elapsed(seconds));
+  }
   if (!includeCP || !state.inspection) return o;
   const rows = [...document.querySelectorAll('.cp-row')];
   if (rows.length) {
@@ -173,6 +186,8 @@ async function inspectFile() {
     state.inspection = response;
     renderCheckpoints(response);
     const r = response.inspection;
+    setTargetEstimate(TrailTime.estimateTarget(r.distance_m, r.ascent_m));
+    $('target-note').textContent = targetNote();
     $('file-state').hidden = false;
     $('file-state').textContent = inspectionState(response);
     const count = response.repair.repaired_count;
@@ -188,6 +203,7 @@ async function acceptFile(file) {
   ++state.version; state.controller?.abort(); state.inspecting = false;
   state.file = null; state.text = ''; state.inspection = null; clearResult();
   $('track-panel').hidden = true; $('track-index').innerHTML = ''; $('checkpoint-panel').hidden = true; $('manual-panel').hidden = true; $('manual-cps').value = '';
+  resetTargetSelects();
   refreshFileLabels(); busy();
   if (!file) return;
   if (!/\.gpx$/i.test(file.name)) return setStatus(()=>t('error.ext'),'error');
@@ -241,7 +257,7 @@ function renderCheckpoints(response, draft = null) {
     const position = hasMultiple
       ? `<label>${esc(t('cp.positionLabel'))}<select class="cp-position" aria-label="${esc(t('cp.positionAria',{name:cp.name}))}"><option value="">${esc(t('cp.positionPlaceholder'))}</option>${opts.map((p, i) => `<option value="${p.distance_m/1000}" ${override && Math.abs(override.distance_km*1000-p.distance_m)<.1 ? 'selected' : ''}>${esc(t('cp.pass',{pass:i+1,km:km(p.distance_m)}))}</option>`).join('')}</select></label>`
       : `<span class="cp-position-note">${combined ? esc(t('cp.combined')) : `${km(opts[0]?.distance_m ?? 0)} km`}</span>${offRoute ? `<label><input type="checkbox" class="cp-off-route"> ${esc(t('cp.offRoute',{meters:Math.round(opts[0].offset_m)}))}</label>` : ''}`;
-    return `<div class="cp-row ${(hasMultiple && !override) || offRoute ? 'needs-choice' : ''}" data-id="${esc(cp.id)}" data-name="${esc(cp.name)}"><label class="cp-name"><input class="cp-include" type="checkbox" ${cp.recognized ? 'checked' : ''} aria-label="${esc(t('cp.includeAria',{name:cp.name}))}">${esc(cp.name)}</label><div>${position}</div><label>${esc(t('cp.stay'))}<input class="cp-rest" type="number" min="0" max="10000" value="0" ${endpoint ? 'disabled' : ''} aria-label="${esc(t('cp.stayAria',{name:cp.name}))}"></label><label>${esc(t('cp.cutoff'))}<input class="cp-cutoff" type="text" maxlength="9" placeholder="${esc(t('cp.cutoffPlaceholder'))}" aria-label="${esc(t('cp.cutoffAria',{name:cp.name}))}"></label></div>`;
+    return `<div class="cp-row ${(hasMultiple && !override) || offRoute ? 'needs-choice' : ''}" data-id="${esc(cp.id)}" data-name="${esc(cp.name)}"><label class="cp-name"><input class="cp-include" type="checkbox" ${cp.recognized ? 'checked' : ''} aria-label="${esc(t('cp.includeAria',{name:cp.name}))}">${esc(cp.name)}</label><div>${position}</div><label>${esc(t('cp.stay'))}<select class="cp-rest"${endpoint ? ' disabled' : ''} aria-label="${esc(t('cp.stayAria',{name:cp.name}))}">${REST_MINUTES.map((minutes) => `<option value="${minutes}">${minutes}</option>`).join('')}</select></label><label>${esc(t('cp.cutoff'))}<input class="cp-cutoff" type="text" maxlength="9" placeholder="${esc(t('cp.cutoffPlaceholder'))}" aria-label="${esc(t('cp.cutoffAria',{name:cp.name}))}"></label></div>`;
   }).join('');
   if (draft) restoreCheckpointDraft(draft);
   if (ambiguous.length) $('advanced').open = true;
@@ -258,7 +274,7 @@ function renderProfile(response) {
 }
 function renderResult(response) {
   const p = response.plan, route = p.route, current = lang();
-  const central = $('target').value.trim().split(':').map(Number); const target = central[0]*3600+central[1]*60+(central[2]||0);
+  const central = targetValue().split(':').map(Number); const target = central[0]*3600+central[1]*60;
   $('result-title').textContent = planName(p);
   $('route-stats').innerHTML = [[t('result.statDistance'),(route.distance_m/1000).toFixed(2),'km'],[t('result.statAscent'),Math.round(route.ascent_m),'m'],[t('result.statDescent'),Math.round(route.descent_m),'m'],[t('result.statEquivalent'),route.eq_distance_km.toFixed(2),'km']].map(([label,value,unit]) => `<div class="stat"><span class="stat-label">${label}</span><span class="stat-value">${value}<small>${unit}</small></span></div>`).join('');
   const label = {pace:t('option.pace'),equivalent_pace:t('option.eqPace'),arrival_time:t('time.elapsed')}[p.parameters.secondary_display];
@@ -283,19 +299,20 @@ function renderResult(response) {
 }
 $('pace-form').addEventListener('submit', async (event) => {
   event.preventDefault(); if (state.generating || state.inspecting) return;
-  $('target').value = TrailTime.normalizeDuration($('target').value);
   if (!state.file || !state.text) { setStatus(()=>t('error.noFile'),'error'); $('drop-zone').focus(); return; }
-  if (!/^\d{1,4}:[0-5]\d(?::[0-5]\d)?$/.test($('target').value.trim()) || /^0+:00(?::00)?$/.test($('target').value.trim())) { setStatus(()=>t('error.targetFormat'),'error'); $('target').focus(); return; }
+  const target = targetValue();
+  if (!target) { setStatus(()=>t('error.targetPick'),'error'); $('target-hour').focus(); return; }
+  if (!/^\d{1,4}:[0-5]\d(?::[0-5]\d)?$/.test(target) || /^0+:00(?::00)?$/.test(target)) { setStatus(()=>t('error.targetFormat'),'error'); $('target-hour').focus(); return; }
   let settings;
   try { settings = options(true); } catch (e) { setStatus(()=>errorText(e),'error'); return; }
-  if (settings.targets) { delete settings.target_step_minutes; }
   clearResult(); state.generating = true; busy(); setStatus(()=>t('status.generating'));
   try {
-    const response = await api('/api/generate', {gpx:state.text, filename:state.file.name, target:$('target').value.trim(), options:settings});
+    const response = await api('/api/generate', {gpx:state.text, filename:state.file.name, target, options:settings});
     response.svg = TrailSVG.render(response.plan, {style: state.style, lang: lang()});
     state.result = response;
     $('file-state').textContent = inspectionState({inspection:response.plan.route});
     renderResult(response);
+    if (!$('wallpaper-panel').hidden) drawWallpaper();
     setStatus(()=>t('status.generated'),'success');
     $('results').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
   } catch (e) { routeError(e); }
@@ -307,13 +324,22 @@ for (const event of ['dragenter','dragover']) $('drop-zone').addEventListener(ev
 for (const event of ['dragleave','drop']) $('drop-zone').addEventListener(event, (e) => {e.preventDefault();$('drop-zone').classList.remove('dragover');});
 $('drop-zone').addEventListener('drop', (e) => acceptFile(e.dataTransfer.files[0]));
 $('track-index').addEventListener('change', () => {clearResult();state.inspection=null;inspectFile();});
-$('target').addEventListener('input', (event) => {
-  const masked = TrailTime.maskDuration(event.target.value);
-  if (masked !== event.target.value) event.target.value = masked;
-});
-$('target').addEventListener('blur', (event) => {
-  event.target.value = TrailTime.normalizeDuration(event.target.value);
-});
+/* Target finish time is chosen from hour and minute selects, so it never needs typing or masking. */
+function parseTarget() {
+  const value = targetValue();
+  if (!value) return null;
+  const parts = value.split(':').map(Number);
+  return parts[0] * 3600 + parts[1] * 60;
+}
+function resetTargetSelects() {
+  $('target-hour').value = '12';
+  $('target-minute').value = '00';
+}
+/* Estimates can exceed the 48-hour options, so add the hour option when needed. */
+function setTargetEstimate(seconds) {
+  setSelectValue($('target-hour'), String(Math.floor(seconds / 3600)).padStart(2, '0'));
+  $('target-minute').value = String(Math.floor(seconds / 60) % 60).padStart(2, '0');
+}
 function targetNote() {
   return $('target-count').value==='one' ? t('form.targetNoteOne') : t('form.targetNoteStep',{minutes:$('target-step').value || '—'});
 }
@@ -361,7 +387,7 @@ function tableTokens(key) {
   };
 }
 function applyStyle(key) {
-  state.style = TrailSVG.STYLES[key] ? key : 'paper';
+  state.style = TrailSVG.STYLES[key] ? key : 'night';
   for (const [name, value] of Object.entries(tableTokens(state.style))) document.documentElement.style.setProperty(name, value);
   if ($('table-style').value !== state.style) $('table-style').value = state.style;
   if (!state.result) return;
@@ -379,7 +405,7 @@ function fillStyleOptions() {
 }
 fillStyleOptions();
 $('table-style').addEventListener('change', (event) => applyStyle(event.target.value));
-applyStyle('paper');
+applyStyle('night');
 
 /* ---- 手机壁纸导出 ---- */
 const WALL = TrailWallpaper;
@@ -398,11 +424,49 @@ function fillDeviceOptions() {
 }
 fillDeviceOptions();
 $('wallpaper-device').value = 'iphone-61';
+/* Theme swatches: the chip shows the actual gradient so the choice reads without opening it. */
+state.wallTheme = 'mossLight';
+function fillThemeSwatches() {
+  const list = $('wallpaper-theme-list');
+  list.innerHTML = '';
+  for (const [key, theme] of Object.entries(WALL.THEMES)) {
+    const label = document.createElement('label');
+    label.className = 'theme-swatch';
+    const input = document.createElement('input');
+    input.type = 'radio'; input.name = 'wallpaper-theme'; input.value = key;
+    input.checked = key === state.wallTheme;
+    const chip = document.createElement('span');
+    chip.className = 'swatch-chip';
+    chip.style.setProperty('--chip-a', theme.stops[0]);
+    chip.style.setProperty('--chip-b', theme.stops[1]);
+    chip.style.setProperty('--chip-accent', theme.accent);
+    // Label sits on the gradient, so its ink follows the chip's own brightness.
+    if (WALL.luminance(theme.stops[1]) > .55) { chip.classList.add('is-light'); chip.style.setProperty('--chip-ink', '#23201c'); }
+    const name = document.createElement('span');
+    name.className = 'swatch-name';
+    name.textContent = t(`wall.theme.${key}`);
+    chip.append(name);
+    label.append(input, chip);
+    list.append(label);
+  }
+}
+fillThemeSwatches();
 function wallpaperOptions() {
   const device = $('wallpaper-device').value;
-  const options = {device, rotation:Number($('wallpaper-rotation').value), top:$('wallpaper-top').value, bottom:$('wallpaper-bottom').value, anchor:Number($('wallpaper-rotation').value)?'top':'center', theme:$('wallpaper-theme').value, lang:lang()};
+  const theme = document.querySelector('input[name="wallpaper-theme"]:checked')?.value || state.wallTheme;
+  const options = {device, rotation:Number($('wallpaper-rotation').value), top:$('wallpaper-top').value, bottom:$('wallpaper-bottom').value, anchor:Number($('wallpaper-rotation').value)?'top':'center', theme, lang:lang()};
   if (device === 'custom') { options.width = $('wallpaper-width').value; options.height = $('wallpaper-height').value; }
   return options;
+}
+/* Presets cover the built-in devices; keep any other size selectable instead of blanking the box. */
+function setSelectValue(select, value) {
+  const text = String(value);
+  if (![...select.options].some((option) => option.value === text)) {
+    const option = document.createElement('option');
+    option.value = text; option.textContent = text;
+    select.append(option);
+  }
+  select.value = text;
 }
 function wallpaperError(error) {
   const code = error.code;
@@ -421,7 +485,7 @@ function drawWallpaper() {
     $('wallpaper-error').hidden = true;
     $('wallpaper-png').disabled = false; $('wallpaper-svg').disabled = false;
     if (options.device !== 'custom') {
-      $('wallpaper-width').value = layout.width; $('wallpaper-height').value = layout.height;
+      setSelectValue($('wallpaper-width'), layout.width); setSelectValue($('wallpaper-height'), layout.height);
     }
     $('wallpaper-width').disabled = options.device !== 'custom';
     $('wallpaper-height').disabled = options.device !== 'custom';
@@ -444,7 +508,20 @@ $('wallpaper-open').addEventListener('click', () => {
   $('wallpaper-open').setAttribute('aria-expanded', String(!panel.hidden));
   if (!panel.hidden) { drawWallpaper(); panel.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'}); }
 });
-for (const id of ['wallpaper-device','wallpaper-rotation','wallpaper-top','wallpaper-bottom','wallpaper-theme','wallpaper-width','wallpaper-height','wallpaper-overlay']) $(id).addEventListener('input', drawWallpaper);
+for (const id of ['wallpaper-device','wallpaper-rotation','wallpaper-top','wallpaper-bottom','wallpaper-width','wallpaper-height','wallpaper-overlay']) $(id).addEventListener('input', drawWallpaper);
+$('wallpaper-theme-list').addEventListener('change', (event) => {
+  if (event.target.name !== 'wallpaper-theme') return;
+  state.wallTheme = event.target.value;
+  drawWallpaper();
+});
+$('wallpaper-theme-list').addEventListener('keydown', (event) => {
+  if (!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(event.key)) return;
+  const chips = [...document.querySelectorAll('input[name="wallpaper-theme"]')];
+  const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
+  const next = chips[(chips.indexOf(event.target) + step + chips.length) % chips.length];
+  if (!next) return;
+  event.preventDefault(); next.checked = true; next.focus(); state.wallTheme = next.value; drawWallpaper();
+});
 for (const type of ['wallpaper-png','wallpaper-svg']) $(type).addEventListener('click', async () => {
   if (!state.result) return;
   const btn = $(type), original = btn.textContent;
@@ -472,10 +549,9 @@ for (const type of ['wallpaper-png','wallpaper-svg']) $(type).addEventListener('
 });
 
 /* ---- 语言切换 ---- */
-for (const btn of document.querySelectorAll('[data-lang-button]')) {
-  btn.addEventListener('click', () => i18n.setLang(btn.dataset.langButton));
-}
+$('lang-select').addEventListener('change', (event) => i18n.setLang(event.target.value));
 i18n.onChange(() => {
+  $('lang-select').value = lang();
   $('generate').setAttribute('aria-label', t('form.generate'));
   busy();
   refreshFileLabels();
@@ -489,8 +565,9 @@ i18n.onChange(() => {
   }
   for (const option of $('table-style').options) option.textContent = t(`style.${option.value}`);
   fillDeviceOptions();
+  fillThemeSwatches();
 });
 i18n.apply(document);
-for (const node of document.querySelectorAll('[data-lang-button]')) node.setAttribute('aria-pressed', String(node.dataset.langButton === lang()));
+$('lang-select').value = lang();
 document.documentElement.lang = i18n.htmlLang(lang());
 document.title = t('page.title');

@@ -10,12 +10,12 @@
   <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="./favicon-16.png" sizes="16x16" type="image/png">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-  <link rel="stylesheet" href="./style.css?v=frontend-v32">
-  <script src="./i18n.js?v=frontend-v32" defer></script>
-  <script src="./pace-time.js?v=frontend-v32" defer></script>
-  <script src="./pace-svg.js?v=frontend-v32" defer></script>
-  <script src="./pace-wallpaper.js?v=frontend-v32" defer></script>
-  <script src="./app.js?v=frontend-v32" defer></script>
+  <link rel="stylesheet" href="./style.css?v=frontend-v41">
+  <script src="./i18n.js?v=frontend-v41" defer></script>
+  <script src="./pace-time.js?v=frontend-v41" defer></script>
+  <script src="./pace-svg.js?v=frontend-v41" defer></script>
+  <script src="./pace-wallpaper.js?v=frontend-v41" defer></script>
+  <script src="./app.js?v=frontend-v41" defer></script>
 </head>
 <body>
   <div class="page-shell">
@@ -23,10 +23,16 @@
       <a class="brand" href="/" data-i18n-aria="brand.home"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 47.4C20 44.4 44 44.7 54 46.4" stroke="#e0b23c" stroke-width="6" opacity=".5" stroke-linecap="round" fill="none"/><path d="M9 48L22 26L30 37L40 16L55 48" stroke="#23201c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="40" cy="16" r="4.6" fill="#e0533c"/></svg> <span data-i18n="brand.name">山野有数</span> <span class="brand-en" data-i18n="brand.tag">TRAIL NOTES</span></a>
       <div class="header-right">
         <span class="header-note" data-i18n="header.note">一条路线，一份山野计划。</span>
-        <div class="lang-switch" role="group" data-i18n-aria="lang.group" aria-label="语言">
-          <button type="button" data-lang-button="zh" data-i18n="lang.zh" aria-pressed="true">中文</button>
-          <button type="button" data-lang-button="en" data-i18n="lang.en" aria-pressed="false">EN</button>
-        </div>
+        <select id="lang-select" data-i18n-aria="lang.group" aria-label="语言">
+          <option value="zh" data-i18n="lang.zh" selected>中文</option>
+          <option value="en" data-i18n="lang.en">English</option>
+          <option value="es" data-i18n="lang.es">Español</option>
+          <option value="fr" data-i18n="lang.fr">Français</option>
+          <option value="de" data-i18n="lang.de">Deutsch</option>
+          <option value="pt" data-i18n="lang.pt">Português</option>
+          <option value="it" data-i18n="lang.it">Italiano</option>
+          <option value="ru" data-i18n="lang.ru">Русский</option>
+        </select>
       </div>
     </header>
     <main>
@@ -70,13 +76,210 @@
               <p class="field-footnote" id="privacy-note" data-i18n="form.privacy">GPX 仅在浏览器内处理，不上传到服务器。</p>
             </div>
             <div class="time-field">
-              <label class="field-label" for="target"><span class="step-number">02</span> <span data-i18n="form.step2">目标完赛时间</span></label>
-              <div class="duration-wrap"><input id="target" name="target" type="text" inputmode="numeric" value="12:00" maxlength="5" autocomplete="off" spellcheck="false" aria-describedby="time-hint"><span data-i18n="form.durationUnit">小时 : 分钟</span></div>
+              <span class="field-label" id="target-label"><span class="step-number">02</span> <span data-i18n="form.step2">目标完赛时间</span></span>
+              <div class="duration-wrap"><select id="target-hour" name="target-hour" aria-labelledby="target-label" aria-describedby="time-hint">
+                <option value="00">00</option>
+                <option value="01">01</option>
+                <option value="02">02</option>
+                <option value="03">03</option>
+                <option value="04">04</option>
+                <option value="05">05</option>
+                <option value="06">06</option>
+                <option value="07">07</option>
+                <option value="08">08</option>
+                <option value="09">09</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+                <option value="12" selected>12</option>
+                <option value="13">13</option>
+                <option value="14">14</option>
+                <option value="15">15</option>
+                <option value="16">16</option>
+                <option value="17">17</option>
+                <option value="18">18</option>
+                <option value="19">19</option>
+                <option value="20">20</option>
+                <option value="21">21</option>
+                <option value="22">22</option>
+                <option value="23">23</option>
+                <option value="24">24</option>
+                <option value="25">25</option>
+                <option value="26">26</option>
+                <option value="27">27</option>
+                <option value="28">28</option>
+                <option value="29">29</option>
+                <option value="30">30</option>
+                <option value="31">31</option>
+                <option value="32">32</option>
+                <option value="33">33</option>
+                <option value="34">34</option>
+                <option value="35">35</option>
+                <option value="36">36</option>
+                <option value="37">37</option>
+                <option value="38">38</option>
+                <option value="39">39</option>
+                <option value="40">40</option>
+                <option value="41">41</option>
+                <option value="42">42</option>
+                <option value="43">43</option>
+                <option value="44">44</option>
+                <option value="45">45</option>
+                <option value="46">46</option>
+                <option value="47">47</option>
+                <option value="48">48</option>
+              </select><span class="time-sep" aria-hidden="true">:</span><select id="target-minute" name="target-minute" aria-labelledby="target-label" aria-describedby="time-hint">
+                <option value="00" selected>00</option>
+                <option value="01">01</option>
+                <option value="02">02</option>
+                <option value="03">03</option>
+                <option value="04">04</option>
+                <option value="05">05</option>
+                <option value="06">06</option>
+                <option value="07">07</option>
+                <option value="08">08</option>
+                <option value="09">09</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
+                <option value="13">13</option>
+                <option value="14">14</option>
+                <option value="15">15</option>
+                <option value="16">16</option>
+                <option value="17">17</option>
+                <option value="18">18</option>
+                <option value="19">19</option>
+                <option value="20">20</option>
+                <option value="21">21</option>
+                <option value="22">22</option>
+                <option value="23">23</option>
+                <option value="24">24</option>
+                <option value="25">25</option>
+                <option value="26">26</option>
+                <option value="27">27</option>
+                <option value="28">28</option>
+                <option value="29">29</option>
+                <option value="30">30</option>
+                <option value="31">31</option>
+                <option value="32">32</option>
+                <option value="33">33</option>
+                <option value="34">34</option>
+                <option value="35">35</option>
+                <option value="36">36</option>
+                <option value="37">37</option>
+                <option value="38">38</option>
+                <option value="39">39</option>
+                <option value="40">40</option>
+                <option value="41">41</option>
+                <option value="42">42</option>
+                <option value="43">43</option>
+                <option value="44">44</option>
+                <option value="45">45</option>
+                <option value="46">46</option>
+                <option value="47">47</option>
+                <option value="48">48</option>
+                <option value="49">49</option>
+                <option value="50">50</option>
+                <option value="51">51</option>
+                <option value="52">52</option>
+                <option value="53">53</option>
+                <option value="54">54</option>
+                <option value="55">55</option>
+                <option value="56">56</option>
+                <option value="57">57</option>
+                <option value="58">58</option>
+                <option value="59">59</option>
+              </select></div>
               <p id="time-hint" class="time-hint" data-i18n="form.timeHint">按自己的节奏，给终点一个时间。</p>
               <span class="target-note" id="target-note" data-i18n="form.targetNote">五档参考方案 · 相邻间隔 30 分钟</span>
               <div class="race-start-field">
-                <label class="field-label" for="start-time"><span class="step-number">03</span> <span data-i18n="form.step3">发枪时间</span> <span class="required-note" data-i18n="form.required">必填</span></label>
-                <input id="start-time" name="start-time" type="time" required aria-describedby="start-time-hint">
+                <span class="field-label" id="start-label"><span class="step-number">03</span> <span data-i18n="form.step3">发枪时间</span> <span class="required-note" data-i18n="form.required">必填</span></span>
+                <div class="start-time-wrap"><select id="start-hour" name="start-hour" aria-labelledby="start-label" aria-describedby="start-time-hint">
+                <option value="00">00</option>
+                <option value="01">01</option>
+                <option value="02">02</option>
+                <option value="03">03</option>
+                <option value="04">04</option>
+                <option value="05">05</option>
+                <option value="06">06</option>
+                <option value="07" selected>07</option>
+                <option value="08">08</option>
+                <option value="09">09</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
+                <option value="13">13</option>
+                <option value="14">14</option>
+                <option value="15">15</option>
+                <option value="16">16</option>
+                <option value="17">17</option>
+                <option value="18">18</option>
+                <option value="19">19</option>
+                <option value="20">20</option>
+                <option value="21">21</option>
+                <option value="22">22</option>
+                <option value="23">23</option>
+                </select><span class="time-sep" aria-hidden="true">:</span><select id="start-minute" name="start-minute" aria-labelledby="start-label" aria-describedby="start-time-hint">
+                <option value="00" selected>00</option>
+                <option value="01">01</option>
+                <option value="02">02</option>
+                <option value="03">03</option>
+                <option value="04">04</option>
+                <option value="05">05</option>
+                <option value="06">06</option>
+                <option value="07">07</option>
+                <option value="08">08</option>
+                <option value="09">09</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
+                <option value="13">13</option>
+                <option value="14">14</option>
+                <option value="15">15</option>
+                <option value="16">16</option>
+                <option value="17">17</option>
+                <option value="18">18</option>
+                <option value="19">19</option>
+                <option value="20">20</option>
+                <option value="21">21</option>
+                <option value="22">22</option>
+                <option value="23">23</option>
+                <option value="24">24</option>
+                <option value="25">25</option>
+                <option value="26">26</option>
+                <option value="27">27</option>
+                <option value="28">28</option>
+                <option value="29">29</option>
+                <option value="30">30</option>
+                <option value="31">31</option>
+                <option value="32">32</option>
+                <option value="33">33</option>
+                <option value="34">34</option>
+                <option value="35">35</option>
+                <option value="36">36</option>
+                <option value="37">37</option>
+                <option value="38">38</option>
+                <option value="39">39</option>
+                <option value="40">40</option>
+                <option value="41">41</option>
+                <option value="42">42</option>
+                <option value="43">43</option>
+                <option value="44">44</option>
+                <option value="45">45</option>
+                <option value="46">46</option>
+                <option value="47">47</option>
+                <option value="48">48</option>
+                <option value="49">49</option>
+                <option value="50">50</option>
+                <option value="51">51</option>
+                <option value="52">52</option>
+                <option value="53">53</option>
+                <option value="54">54</option>
+                <option value="55">55</option>
+                <option value="56">56</option>
+                <option value="57">57</option>
+                <option value="58">58</option>
+                <option value="59">59</option>
+                </select></div>
                 <p id="start-time-hint" class="time-hint" data-i18n="form.startHint">填写比赛当地时间，用于计算到站钟点与跨日。</p>
               </div>
             </div>
@@ -88,11 +291,11 @@
               <p class="advanced-intro" data-i18n="advanced.intro">保留默认值即可生成。修改参数后，点击“生成配速表”更新结果。</p>
               <div id="track-panel" hidden><label class="setting-label" for="track-index" data-i18n="advanced.track">选择路线</label><select id="track-index"></select></div>
               <div class="settings-grid">
-                <label><span data-i18n="advanced.smooth">高程平滑窗口</span> <span>m</span><input id="ascent-window" type="number" min="0" max="2000" step="10" value="100"></label>
-                <label><span data-i18n="advanced.threshold">峰谷反转阈值</span> <span>m</span><input id="ascent-threshold" type="number" min="0" max="1000" value="10"></label>
-                <label><span data-i18n="advanced.ascentFactor">爬升等效距离</span> <span>km / 100 m</span><input id="ascent-factor" type="number" min="0" max="10" step="0.1" value="1"></label>
-                <label><span data-i18n="advanced.fatigue">距离翻倍配速增幅</span> <span>%</span><input id="fatigue" type="number" min="0" max="100" step="1" value="8"></label>
-                <label><span data-i18n="advanced.step">相邻方案间隔</span> <span data-i18n="advanced.minutes">分钟</span><input id="target-step" type="number" min="1" max="1440" value="30"></label>
+                <label><span data-i18n="advanced.smooth">高程平滑窗口</span> <span>m</span><select id="ascent-window"><option value="0">0</option><option value="50">50</option><option value="100" selected>100</option><option value="200">200</option><option value="300">300</option><option value="500">500</option><option value="1000">1000</option></select></label>
+                <label><span data-i18n="advanced.threshold">峰谷反转阈值</span> <span>m</span><select id="ascent-threshold"><option value="0">0</option><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option><option value="30">30</option><option value="50">50</option></select></label>
+                <label><span data-i18n="advanced.ascentFactor">爬升等效距离</span> <span>km / 100 m</span><select id="ascent-factor"><option value="0">0</option><option value="0.5">0.5</option><option value="1" selected>1</option><option value="1.5">1.5</option><option value="2">2</option></select></label>
+                <label><span data-i18n="advanced.fatigue">距离翻倍配速增幅</span> <span>%</span><select id="fatigue"><option value="0">0</option><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option><option value="12">12</option><option value="15">15</option></select></label>
+                <label><span data-i18n="advanced.step">相邻方案间隔</span> <span data-i18n="advanced.minutes">分钟</span><select id="target-step"><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="30" selected>30</option><option value="45">45</option><option value="60">60</option></select></label>
                 <label><span data-i18n="advanced.bracket">表格括号内容</span><select id="secondary-display"><option value="arrival_time" data-i18n="option.arrival">到站钟点（当地时间）</option><option value="pace" data-i18n="option.pace">区间配速（分:秒/km）</option><option value="equivalent_pace" data-i18n="option.eqPace">区间等效配速（分:秒/km）</option></select></label>
                 <label><span data-i18n="advanced.options">目标方案</span><select id="target-count"><option value="five" data-i18n="option.five">五档方案</option><option value="one" data-i18n="option.one">仅目标方案</option></select></label>
               </div>
@@ -109,13 +312,13 @@
       <div class="under-form"><span><span class="blue-dot"></span> <span data-i18n="underForm.left">体感一致 · 随地形调整配速</span></span><span data-i18n="underForm.right">每一段山路，都值得好好计划。</span></div>
 
       <section id="results" class="results" hidden aria-labelledby="result-title">
-        <div class="result-heading"><div><p class="eyebrow" data-i18n="results.eyebrow">YOUR TRAIL PLAN / 配速计划</p><h2 id="result-title" data-i18n="results.title">你的山野节奏</h2></div><div class="exports" data-i18n-aria="results.exportsAria" aria-label="下载配速表"><button type="button" data-export="svg" class="button button-small">SVG</button><button type="button" data-export="png" class="button button-small">PNG</button><button type="button" data-export="csv" class="button button-small">CSV</button><button id="wallpaper-open" type="button" class="button button-small" aria-expanded="false" aria-controls="wallpaper-panel" data-i18n="results.wallpaper">壁纸</button><label class="export-style" for="table-style"><span data-i18n="results.colorLabel">图颜色</span><select id="table-style"></select></label><button id="print" type="button" class="button button-small" data-i18n="results.print">打印</button></div></div>
+        <div class="result-heading"><div><p class="eyebrow" data-i18n="results.eyebrow">YOUR TRAIL PLAN / 配速计划</p><h2 id="result-title" data-i18n="results.title">你的山野节奏</h2></div><div class="exports" data-i18n-aria="results.exportsAria" aria-label="下载配速表"><button type="button" data-export="svg" class="button button-small">SVG</button><button type="button" data-export="png" class="button button-small">PNG</button><button type="button" data-export="csv" class="button button-small">CSV</button><button id="wallpaper-open" type="button" class="button button-small" aria-expanded="true" aria-controls="wallpaper-panel" data-i18n="results.wallpaper">壁纸</button><label class="export-style" for="table-style"><span data-i18n="results.colorLabel">图颜色</span><select id="table-style"></select></label><button id="print" type="button" class="button button-small" data-i18n="results.print">打印</button></div></div>
         <div id="route-stats" class="route-stats"></div>
         <div class="profile-paper"><div class="profile-heading"><span data-i18n="results.profileTitle">沿途的起伏</span><span data-i18n="results.profileSub">高程轮廓 · 100 m 平滑，仅作路线示意</span></div><svg id="elevation-chart" viewBox="0 0 1080 180" role="img" data-i18n-aria="results.chartAria" aria-label="路线高程曲线"></svg></div>
         <div id="result-notes" class="result-notes"></div>
         <div class="table-paper"><div class="table-topline"><span>CHECKPOINT NOTES</span><span id="table-legend"></span><span class="mobile-table-hint" data-i18n="results.mobileHint">左右滑动查看全部方案 →</span></div><div class="table-scroll" tabindex="0" role="region" data-i18n-aria="results.tableAria" aria-label="配速表，可横向滚动"><table id="pace-table"></table></div></div>
         <details class="calculation-notes"><summary data-i18n="results.notesTitle">计算说明与路线提示</summary><div id="calculation-detail"></div></details>
-        <section id="wallpaper-panel" class="wallpaper-panel" hidden aria-labelledby="wallpaper-title">
+        <section id="wallpaper-panel" class="wallpaper-panel" aria-labelledby="wallpaper-title">
           <div class="wallpaper-heading"><div><p class="eyebrow" data-i18n="wall.eyebrow">HOME SCREEN / 手机壁纸</p><h3 id="wallpaper-title" data-i18n="wall.title">把配速表放进手机</h3></div><p data-i18n="wall.desc">按原版表格等比缩小，上下补留白，保留全部站点与方案。</p></div>
           <div class="wallpaper-body">
             <div class="wallpaper-stage"><div id="wallpaper-frame" class="wallpaper-frame"><div id="wallpaper-preview" class="wallpaper-preview"></div><div id="wallpaper-mask" class="wallpaper-mask" hidden></div></div></div>
@@ -123,12 +326,15 @@
               <div class="wallpaper-controls">
                 <label><span data-i18n="wall.device">机型</span><select id="wallpaper-device"></select></label>
                 <label><span data-i18n="wall.layout">版式</span><select id="wallpaper-rotation"><option value="90" data-i18n="wall.landscape">横版 · 表格旋转 90°，占满屏宽</option><option value="0" data-i18n="wall.portrait">竖版 · 表格保持正向</option></select></label>
-                <label><span data-i18n="wall.top">顶部留白 %</span><input id="wallpaper-top" type="number" min="0" max="70" value="27"></label>
-                <label><span data-i18n="wall.bottom">底部留白 %</span><input id="wallpaper-bottom" type="number" min="0" max="50" value="9"></label>
-                <label><span data-i18n="wall.theme">底色</span><select id="wallpaper-theme"><option value="dark" data-i18n="wall.dark">深色</option><option value="light" data-i18n="wall.light">浅色</option></select></label>
-                <label><span data-i18n="wall.width">宽度 px</span><input id="wallpaper-width" type="number" min="640" max="4096" step="1" value="1179" disabled></label>
-                <label><span data-i18n="wall.height">高度 px</span><input id="wallpaper-height" type="number" min="960" max="4096" step="1" value="2556" disabled></label>
+                <label><span data-i18n="wall.top">顶部留白 %</span><select id="wallpaper-top"><option value="0">0</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="27" selected>27</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="50">50</option><option value="60">60</option><option value="70">70</option></select></label>
+                <label><span data-i18n="wall.bottom">底部留白 %</span><select id="wallpaper-bottom"><option value="0">0</option><option value="5">5</option><option value="9" selected>9</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="40">40</option><option value="50">50</option></select></label>
+                <label><span data-i18n="wall.width">宽度 px</span><select id="wallpaper-width" disabled><option value="640">640</option><option value="720">720</option><option value="750">750</option><option value="828">828</option><option value="1080">1080</option><option value="1179" selected>1179</option><option value="1206">1206</option><option value="1242">1242</option><option value="1284">1284</option><option value="1290">1290</option><option value="1320">1320</option><option value="1440">1440</option><option value="1536">1536</option><option value="2048">2048</option><option value="4096">4096</option></select></label>
+                <label><span data-i18n="wall.height">高度 px</span><select id="wallpaper-height" disabled><option value="960">960</option><option value="1280">1280</option><option value="1334">1334</option><option value="1792">1792</option><option value="1920">1920</option><option value="2340">2340</option><option value="2400">2400</option><option value="2556" selected>2556</option><option value="2622">2622</option><option value="2760">2760</option><option value="2796">2796</option><option value="2868">2868</option><option value="3840">3840</option><option value="4096">4096</option></select></label>
               </div>
+              <fieldset class="wallpaper-themes">
+                <legend data-i18n="wall.theme">壁纸风格</legend>
+                <div id="wallpaper-theme-list" class="theme-swatches" role="radiogroup" data-i18n-aria="wall.theme" aria-label="壁纸风格"></div>
+              </fieldset>
               <label class="wallpaper-toggle"><input type="checkbox" id="wallpaper-overlay" checked> <span data-i18n="wall.overlay">叠加锁屏遮挡预览</span></label>
               <p id="wallpaper-error" role="alert" class="wallpaper-note" hidden></p>
               <p id="wallpaper-note" class="wallpaper-note"></p>

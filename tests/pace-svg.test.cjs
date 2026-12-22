@@ -18,6 +18,7 @@ function makePlan({start='07:00', target=43200, secondary='arrival_time', rest=f
   return {name:'route', parameters:{start_time:start, secondary_display:secondary, water_ml_per_10km:700},
     route:{distance_m:total, ascent_m:600, descent_m:400}, checkpoints:cps, targets_seconds:[target], schedules};
 }
+const zh = {lang: 'zh'};
 const plain=(out)=>out.replace(/<[^>]*>/g,'');
 const cellLines=(out)=>[...out.matchAll(/<text[^>]*text-anchor="middle"[^>]*>([\s\S]*?)<\/text>/g)]
   .map((m)=>({x:Number(/x="([\d.]+)"/.exec(m[0])[1]),lines:[...m[1].matchAll(/<tspan[^>]*font-size="(\d+)"[^>]*>([^<]*)<\/tspan>/g)].map((t)=>({size:Number(t[1]),text:t[2]}))}));
@@ -29,18 +30,18 @@ test('主数字为到站钟点，括号为累计耗时', () => {
 });
 
 test('右上角给出读表解释', () => {
-  const out=sheet.render(makePlan());
+  const out=sheet.render(makePlan(),zh);
   assert.ok(out.includes('上行：到站钟点（当地时间）'));
   assert.ok(out.includes('下行：累计耗时'));
   assert.ok(out.includes('第一行') || out.includes('首行'));
-  const paced=sheet.render(makePlan({secondary:'pace'}));
+  const paced=sheet.render(makePlan({secondary:'pace'}),zh);
   assert.ok(paced.includes('下行：区间配速（分:秒/km）'));
   assert.ok(!paced.includes('下行：累计耗时'));
 });
 
 test('跨日时钟另起一行，不溢出列宽', () => {
   const plan=makePlan({start:'23:30'});
-  const out=sheet.render(plan);
+  const out=sheet.render(plan,zh);
   const columns=sheet.columns(plan);
   assert.match(plain(out), /次日/);
   for (const cell of cellLines(out)) {
@@ -53,7 +54,7 @@ test('跨日时钟另起一行，不溢出列宽', () => {
 });
 
 test('有停留的站点补出站时间', () => {
-  const out=plain(sheet.render(makePlan({rest:true})));
+  const out=plain(sheet.render(makePlan({rest:true}),zh));
   assert.ok(out.includes('停留 5 分'));
   assert.ok(out.includes('出站'));
 });
@@ -76,6 +77,19 @@ test('百公里路线：三位数里程与四位数爬升不溢出', () => {
   assert.match(plain(out), /100\.55|次日/);
   const rows=(out.match(/data-column="column-0"/g)||[]).length;
   assert.equal(rows,12);
+});
+
+test('西班牙语导出换文案且不含汉字', () => {
+  const plan=makePlan();
+  const last=plan.checkpoints.length-1;
+  plan.checkpoints=plan.checkpoints.map((cp,i)=>({...cp,
+    name:i===0?'Base':i===last?'Finish':'CP1 Hill',
+    kind:i===0?'start':i===last?'finish':'checkpoint',
+    baseName:i===0||i===last?'Base':undefined}));
+  const out=sheet.render(plan,{lang:'es'});
+  assert.ok(out.includes('Arriba: hora de llegada (hora local)'));
+  assert.ok(out.includes('Objetivo'));
+  assert.ok(!/[\u3400-\u9fa5]/.test(out),'西班牙语导出不应残留汉字');
 });
 
 test('百公里 12 站加停留，表格高度仍按内容自适应', () => {
